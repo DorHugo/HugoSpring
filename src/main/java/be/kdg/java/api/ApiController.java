@@ -1,0 +1,22 @@
+package be.kdg.java.api;
+
+
+import be.kdg.java.annotations.HugoController;
+import be.kdg.java.annotations.HugoGet;
+import be.kdg.java.annotations.HugoPost;
+
+@HugoController("/api/hugo")
+public class ApiController {
+    public ApiController() {
+    }
+
+    @HugoGet
+    public void GetHgo(){
+        System.out.println("get");
+    }
+
+    @HugoPost
+    public void PostHugo(){
+        System.out.println("post");
+    }
+}
