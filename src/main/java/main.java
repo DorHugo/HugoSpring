@@ -1,7 +1,10 @@
 import be.kdg.java.annotations.HugoController;
+import be.kdg.java.http.HttpListener;
+import be.kdg.java.http.MessageHandler;
 import io.github.classgraph.ClassGraph;
 import io.github.classgraph.ClassInfo;
 
+import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.logging.Level;
@@ -39,6 +42,12 @@ public class main {
             }
 
 
+            var listener = new HttpListener(8090, new MessageHandler());
+            listener.start();
+
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
 
     }
