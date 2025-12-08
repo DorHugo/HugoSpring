@@ -14,9 +14,4 @@ public class ApiController {
     public void GetHgo(){
         System.out.println("get");
     }
-
-    @HugoPost
-    public void PostHugo(){
-        System.out.println("post");
-    }
 }
