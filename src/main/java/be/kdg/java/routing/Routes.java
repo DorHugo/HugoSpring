@@ -15,7 +15,7 @@ public class Routes {
     private final List<RouteEntry> routes = new ArrayList<>();
 
 
-    public Routes(List<RouteEntry> routes) {
+    public Routes() {
         this.setupRoutes();
     }
 
@@ -71,7 +71,7 @@ public class Routes {
             if (seenFullPaths.contains(fullPath))
                 throw new IllegalStateException("Duplicate controller route found: " + fullPath + " in class " + clazz.getName());
 
-            var route = new RouteEntry(clazz,method,fullPath);
+            var route = new RouteEntry(clazz,method,fullPath,null);
             routes.add(route);
             logger.info("Added Get route: " + route);
 
@@ -96,9 +96,9 @@ public class Routes {
             if (seenFullPaths.contains(fullPath))
                 throw new IllegalStateException("Duplicate Mehtod route found: " + fullPath + " in class " + clazz.getName());
 
-            var route = new RouteEntry(clazz,method,fullPath);
+            var route = new RouteEntry(clazz,method,fullPath,null);
             routes.add(route);
-            logger.info("Added Post route: " + route);
+            logger.info("Added Post route: " + route.getFullPath());
 
             seenFullPaths.add(basePath);
         }

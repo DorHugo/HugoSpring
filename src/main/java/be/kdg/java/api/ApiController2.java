@@ -10,12 +10,12 @@ public class ApiController2 {
     public ApiController2() {
     }
 
-    @HugoGet
+    @HugoGet("/Get")
     public void GetHgo(){
         System.out.println("get");
     }
 
-    @HugoPost
+    @HugoPost("Get")
     public void PostHugo(){
         System.out.println("post");
     }

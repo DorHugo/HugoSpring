@@ -5,12 +5,12 @@ import be.kdg.java.annotations.HugoController;
 import be.kdg.java.annotations.HugoGet;
 import be.kdg.java.annotations.HugoPost;
 
-@HugoController("/api/hugo")
+@HugoController("/api/hugos")
 public class ApiController {
     public ApiController() {
     }
 
-    @HugoGet
+    @HugoGet("/Lets Go")
     public void GetHgo(){
         System.out.println("get");
     }
