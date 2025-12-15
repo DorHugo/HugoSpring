@@ -3,6 +3,7 @@ package be.kdg.java.routing;
 import be.kdg.java.annotations.HugoController;
 import be.kdg.java.annotations.HugoGet;
 import be.kdg.java.annotations.HugoPost;
+import be.kdg.java.http.enums.HttpCode;
 import io.github.classgraph.ClassGraph;
 
 import java.lang.reflect.Method;
@@ -106,7 +107,60 @@ public class Routes {
 
     }
 
+
+
+
+
+
+
+
+
+
+
+
+
     public List<RouteEntry> getRoutes() {
         return Collections.unmodifiableList(routes);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    public HttpCode findAndExecute(String path) {
+        for (RouteEntry route : routes) {
+            if (route.getFullPath().equals(path)) {
+                executeControllerMethod(route);
+                return HttpCode.ACCEPTED;
+            }
+        }
+        return HttpCode.NOT_FOUND;
+    }
+
+    private void executeControllerMethod(RouteEntry route) {
+        try {
+            Object controller = route.getControllerInstance();
+            if (controller instanceof Class<?>) {
+                controller = ((Class<?>) controller).getDeclaredConstructor().newInstance();
+            }
+            route.getMethod().setAccessible(true);
+            route.getMethod().invoke(controller);
+
+        } catch (Exception e) {
+            logger.severe("Error executing controller method: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 }

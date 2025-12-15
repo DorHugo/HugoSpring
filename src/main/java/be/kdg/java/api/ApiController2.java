@@ -15,7 +15,7 @@ public class ApiController2 {
         System.out.println("get");
     }
 
-    @HugoPost("Get")
+    @HugoPost("/Get")
     public void PostHugo(){
         System.out.println("post");
     }

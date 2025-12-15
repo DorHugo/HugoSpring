@@ -1,5 +1,8 @@
 package be.kdg.java.http;
 
+import be.kdg.java.routing.RouteEntry;
+import be.kdg.java.routing.Routes;
+
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -25,11 +28,29 @@ public class HttpListener {
                     var sb = new StringBuilder();
 
                     try (var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
-                        while (reader.ready()) {
-                            sb.append(reader.readLine()).append('\n');
+                        String line;
+
+                        while ((line = reader.readLine()) != null && !line.isEmpty()) {
+                            sb.append(line).append('\n');
                         }
 
-                        System.out.println(sb);
+                        if (sb.isEmpty()) {
+                            continue;
+                        }
+
+                        var requestLine = sb.toString().split("\n")[0];
+                        var parts = requestLine.split(" ");
+
+                        // Valideer dat we genoeg parts hebben
+                        if (parts.length < 2) {
+                            System.err.println("Invalid HTTP request: " + requestLine);
+                            continue;
+                        }
+
+                        var httpMethod = parts[0];
+                        var path = parts[1];
+                        System.out.println(httpMethod + " " + path);
+                        handler.handleMessage(path);
 
                         try (var dos = new DataOutputStream(socket.getOutputStream())) {
                             dos.write(this.handler.handleMessage(sb.toString())
@@ -37,8 +58,6 @@ public class HttpListener {
                                     .getBytes(StandardCharsets.UTF_8));
                         }
 
-                        // TODO: deze code hoort thuis is een message handler
-                        var path = sb.toString().split("\n")[0].split(" ")[1];
                         if (path.equals("/stop")) {
                             isActive = false;
                         }
@@ -47,5 +66,4 @@ public class HttpListener {
             }
         }
     }
-
 }

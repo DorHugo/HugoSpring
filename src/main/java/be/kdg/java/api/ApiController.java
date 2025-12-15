@@ -10,7 +10,7 @@ public class ApiController {
     public ApiController() {
     }
 
-    @HugoGet("/Lets Go")
+    @HugoGet("/LetsGo")
     public void GetHgo(){
         System.out.println("get");
     }
