@@ -56,33 +56,41 @@ public class Routes {
 
     private void setupGetRoutes(Class<?> clazz) {
         Set<String> seenFullPaths = new HashSet<>();
-        String basePath = clazz.getAnnotation(HugoController.class).value();
+
+        String basePath = normalizePath(
+                clazz.getAnnotation(HugoController.class).value()
+        );
 
         List<Method> methods = Arrays.stream(clazz.getDeclaredMethods())
                 .filter(method -> method.isAnnotationPresent(HugoGet.class))
                 .toList();
 
         for (var method : methods) {
-
             HugoGet annotation = method.getAnnotation(HugoGet.class);
-            String methodPath = annotation.value();
+
+            String methodPath = normalizePath(annotation.value());
             String fullPath = basePath + methodPath;
 
+            if (seenFullPaths.contains(fullPath)) {
+                throw new IllegalStateException(
+                        "Duplicate controller route found: " + fullPath + " in class " + clazz.getName()
+                );
+            }
 
-            if (seenFullPaths.contains(fullPath))
-                throw new IllegalStateException("Duplicate controller route found: " + fullPath + " in class " + clazz.getName());
-
-            var route = new RouteEntry(clazz,method,fullPath,null);
+            var route = new RouteEntry(clazz, method, fullPath, null);
             routes.add(route);
             logger.info("Added Get route: " + route);
 
-            seenFullPaths.add(basePath);
+            seenFullPaths.add(fullPath);
         }
-
     }
+
     private void setupPostRoutes(Class<?> clazz) {
         Set<String> seenFullPaths = new HashSet<>();
-        String basePath = clazz.getAnnotation(HugoController.class).value();
+
+        String basePath = normalizePath(
+                clazz.getAnnotation(HugoController.class).value()
+        );
 
         List<Method> methods = Arrays.stream(clazz.getDeclaredMethods())
                 .filter(method -> method.isAnnotationPresent(HugoPost.class))
@@ -90,33 +98,31 @@ public class Routes {
 
         for (var method : methods) {
             HugoPost annotation = method.getAnnotation(HugoPost.class);
-            String methodPath = annotation.value();
+
+            String methodPath = normalizePath(annotation.value());
             String fullPath = basePath + methodPath;
 
+            if (seenFullPaths.contains(fullPath)) {
+                throw new IllegalStateException(
+                        "Duplicate method route found: " + fullPath + " in class " + clazz.getName()
+                );
+            }
 
-            if (seenFullPaths.contains(fullPath))
-                throw new IllegalStateException("Duplicate Mehtod route found: " + fullPath + " in class " + clazz.getName());
-
-            var route = new RouteEntry(clazz,method,fullPath,null);
+            var route = new RouteEntry(clazz, method, fullPath, null);
             routes.add(route);
-            logger.info("Added Post route: " + route.getFullPath());
+            logger.info("Added Post route: " + fullPath);
 
-            seenFullPaths.add(basePath);
+            seenFullPaths.add(fullPath);
         }
-
-
     }
 
 
-
-
-
-
-
-
-
-
-
+    private String normalizePath(String path) {
+        if (path == null || path.isBlank()) {
+            return "/";
+        }
+        return path.startsWith("/") ? path : "/" + path;
+    }
 
 
     public List<RouteEntry> getRoutes() {
@@ -124,43 +130,12 @@ public class Routes {
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    public HttpCode findAndExecute(String path) {
+    public RouteEntry findRouteEntryFromPath(String path) {
         for (RouteEntry route : routes) {
             if (route.getFullPath().equals(path)) {
-                executeControllerMethod(route);
-                return HttpCode.ACCEPTED;
+                return route;
             }
         }
-        return HttpCode.NOT_FOUND;
-    }
-
-    private void executeControllerMethod(RouteEntry route) {
-        try {
-            Object controller = route.getControllerInstance();
-            if (controller instanceof Class<?>) {
-                controller = ((Class<?>) controller).getDeclaredConstructor().newInstance();
-            }
-            route.getMethod().setAccessible(true);
-            route.getMethod().invoke(controller);
-
-        } catch (Exception e) {
-            logger.severe("Error executing controller method: " + e.getMessage());
-            e.printStackTrace();
-        }
+        return null;
     }
 }

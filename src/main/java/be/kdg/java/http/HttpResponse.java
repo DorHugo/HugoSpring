@@ -2,21 +2,49 @@ package be.kdg.java.http;
 
 import be.kdg.java.http.enums.HttpCode;
 
+import java.util.HashMap;
 import java.util.Map;
-import java.util.Collections;
 
-public record HttpResponse(
-        String protocolVersion,
-        HttpCode statusCode,
-        String statusMessage,
-        Map<String, String> headers,
-        String body
-) {
-    public HttpResponse {
-        headers = Collections.unmodifiableMap(headers);
+public class HttpResponse {
+    private String protocolVersion = "HTTP/1.1";
+    private HttpCode statusCode;
+    private String statusMessage = "";
+    private Map<String, String> headers = new HashMap<>();
+    private String body = "";
+
+    private HttpResponse() {}
+
+    public static HttpResponse builder() {
+        return new HttpResponse();
     }
 
-    public String toRawString() {
+    public HttpResponse statusCode(HttpCode statusCode) {
+        this.statusCode = statusCode;
+        this.statusMessage = statusCode.getMessage();
+        return this;
+    }
+
+    public HttpResponse body(String body) {
+        this.body = body;
+        return this;
+    }
+
+    public HttpResponse protocolVersion(String protocolVersion) {
+        this.protocolVersion = protocolVersion;
+        return this;
+    }
+
+    public HttpResponse header(String key, String value) {
+        this.headers.put(key, value);
+        return this;
+    }
+
+    public HttpResponse headers(Map<String, String> headers) {
+        this.headers = new HashMap<>(headers);
+        return this;
+    }
+
+    public String build() {
         StringBuilder response = new StringBuilder();
 
         response.append(protocolVersion).append(" ")

@@ -1,5 +1,7 @@
 package be.kdg.java.routing;
 
+import be.kdg.java.http.HttpResponse;
+
 import java.lang.reflect.Method;
 import java.util.Map;
 
@@ -27,5 +29,28 @@ public class RouteEntry {
                 ", method=" + method +
                 ", fullPath='" + fullPath + '\'' +
                 '}';
+    }
+
+
+    public HttpResponse executeMethod() {
+        try {
+            Object controller = controllerInstance;
+            if (controller instanceof Class<?>) {
+                controller = ((Class<?>) controller).getDeclaredConstructor().newInstance();
+            }
+            method.setAccessible(true);
+
+            Object result = method.invoke(controller);
+
+            if (result instanceof HttpResponse) {
+                return (HttpResponse) result;
+            }
+
+            return null;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 }

@@ -1,37 +1,26 @@
 package be.kdg.java.http;
 
 import be.kdg.java.http.enums.HttpCode;
+import be.kdg.java.routing.RouteEntry;
 import be.kdg.java.routing.Routes;
-
-import java.util.Map;
 
 public class MessageHandler {
     private final Routes routes;
     public MessageHandler() {
         this.routes = new Routes();
     }
-    public HttpResponse handleMessage(String path) {
+    public String handleMessage(String path) {
 
-        HttpCode respondseCode = routes.findAndExecute(path);
+        RouteEntry respondseRoute = routes.findRouteEntryFromPath(path);
 
-        String responseBody = "{\"id\": 1, \"naam\": \"Jan Janssen\"}";
+        if(respondseRoute == null)
+            return HttpResponse.builder()
+                .statusCode(HttpCode.NOT_FOUND)
+                    .build();
 
-        Map<String, String> responseHeaders = Map.of(
-                "Content-Type", "application/json",
-                "Content-Length", String.valueOf(responseBody.getBytes().length),
-                "Connection", "close"
-        );
+        HttpResponse response = respondseRoute.executeMethod();
 
-        // De CONSTRUCTIE van het HttpResponse object
-        HttpResponse succesResponse = new HttpResponse(
-                "HTTP/1.1",
-                respondseCode,
-                respondseCode.getMessage(),
-                responseHeaders,
-                responseBody
-        );
-
-        return succesResponse;
+        return response.build();
     }
 
 

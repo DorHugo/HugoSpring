@@ -1,8 +1,5 @@
 package be.kdg.java.http;
 
-import be.kdg.java.routing.RouteEntry;
-import be.kdg.java.routing.Routes;
-
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -47,14 +44,10 @@ public class HttpListener {
                             continue;
                         }
 
-                        var httpMethod = parts[0];
                         var path = parts[1];
-                        System.out.println(httpMethod + " " + path);
-                        handler.handleMessage(path);
 
                         try (var dos = new DataOutputStream(socket.getOutputStream())) {
-                            dos.write(this.handler.handleMessage(sb.toString())
-                                    .body()
+                            dos.write(this.handler.handleMessage(path)
                                     .getBytes(StandardCharsets.UTF_8));
                         }
 
