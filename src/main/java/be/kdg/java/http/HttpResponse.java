@@ -11,8 +11,11 @@ public class HttpResponse {
     private String statusMessage = "";
     private Map<String, String> headers = new HashMap<>();
     private String body = "";
+    private String view = "";
+    private Object model;
 
-    private HttpResponse() {}
+    private HttpResponse() {
+    }
 
     public static HttpResponse builder() {
         return new HttpResponse();
@@ -29,6 +32,16 @@ public class HttpResponse {
         return this;
     }
 
+    public HttpResponse view(String view) {
+        this.view = view;
+        return this;
+    }
+
+    public HttpResponse model(Object model) {
+        this.model = model;
+        return this;
+    }
+
     public HttpResponse protocolVersion(String protocolVersion) {
         this.protocolVersion = protocolVersion;
         return this;
@@ -42,6 +55,14 @@ public class HttpResponse {
     public HttpResponse headers(Map<String, String> headers) {
         this.headers = new HashMap<>(headers);
         return this;
+    }
+
+    public String getView() {
+        return view;
+    }
+
+    public Object getModel() {
+        return model;
     }
 
     public String build() {

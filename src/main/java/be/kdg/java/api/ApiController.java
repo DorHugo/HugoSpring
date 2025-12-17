@@ -7,15 +7,22 @@ import be.kdg.java.annotations.HugoPost;
 import be.kdg.java.http.HttpResponse;
 import be.kdg.java.http.enums.HttpCode;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+
 @HugoController("/api/hugos")
 public class ApiController {
     public ApiController() {
     }
 
     @HugoGet("/LetsGo")
-    public HttpResponse GetHgo(){
+    public HttpResponse GetHgo() {
+
         return HttpResponse.builder()
-                .statusCode(HttpCode.ACCEPTED)
-                .body("Hello World");
+                .statusCode(HttpCode.OK)
+                .view("testmodel")
+                .model("Lets go boyzz")
+                .header("Content-Type", "text/html");
     }
 }

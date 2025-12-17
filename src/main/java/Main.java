@@ -5,8 +5,8 @@ import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public class main {
-    private static final Logger logger = Logger.getLogger(main.class.getName());
+public class Main {
+    private static final Logger logger = Logger.getLogger(Main.class.getName());
 
     public static void main(String[] args) throws IOException {
         MessageHandler handler = new MessageHandler();
