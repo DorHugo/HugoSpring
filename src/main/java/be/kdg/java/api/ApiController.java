@@ -22,7 +22,6 @@ public class ApiController {
         return HttpResponse.builder()
                 .statusCode(HttpCode.OK)
                 .view("testmodel")
-                .model("Lets go boyzz")
-                .header("Content-Type", "text/html");
+                .model("i love");
     }
 }
