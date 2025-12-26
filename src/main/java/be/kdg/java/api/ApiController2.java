@@ -1,9 +1,9 @@
 package be.kdg.java.api;
 
 
-import be.kdg.java.annotations.HugoController;
-import be.kdg.java.annotations.HugoGet;
-import be.kdg.java.annotations.HugoPost;
+import be.kdg.java.hugoSpring.annotations.HugoController;
+import be.kdg.java.hugoSpring.annotations.HugoGet;
+import be.kdg.java.hugoSpring.annotations.HugoPost;
 
 @HugoController("/api/hugo")
 public class ApiController2 {

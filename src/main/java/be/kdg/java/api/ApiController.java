@@ -1,12 +1,12 @@
 package be.kdg.java.api;
 
 
-import be.kdg.java.annotations.HugoController;
-import be.kdg.java.annotations.HugoGet;
-import be.kdg.java.annotations.HugoParam;
-import be.kdg.java.annotations.HugoQuery;
-import be.kdg.java.http.response.HttpResponse;
-import be.kdg.java.http.enums.HttpCode;
+import be.kdg.java.hugoSpring.annotations.HugoController;
+import be.kdg.java.hugoSpring.annotations.HugoGet;
+import be.kdg.java.hugoSpring.annotations.HugoParam;
+import be.kdg.java.hugoSpring.annotations.HugoQuery;
+import be.kdg.java.hugoSpring.http.response.HttpResponse;
+import be.kdg.java.hugoSpring.http.enums.HttpCode;
 
 @HugoController("/api/hugos")
 public class ApiController {
