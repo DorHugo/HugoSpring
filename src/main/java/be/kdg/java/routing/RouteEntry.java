@@ -1,6 +1,7 @@
 package be.kdg.java.routing;
 
 import be.kdg.java.annotations.HugoParam;
+import be.kdg.java.annotations.HugoQuery;
 import be.kdg.java.http.HttpResponse;
 
 import java.lang.reflect.Method;
@@ -50,7 +51,7 @@ public class RouteEntry {
         return params;
     }
 
-    public HttpResponse executeMethod(Map<String, String> pathParams) {
+    public HttpResponse executeMethod(Map<String, String> pathParams, Map<String, String> queryParams) {
         try {
             Object controller = controllerInstance instanceof Class<?>
                     ? ((Class<?>) controllerInstance).getDeclaredConstructor().newInstance()
@@ -60,14 +61,28 @@ public class RouteEntry {
 
             Object[] args = Arrays.stream(method.getParameters())
                     .map(p -> {
-                        HugoParam ann = p.getAnnotation(HugoParam.class);
-                        if (ann != null) return pathParams.get(ann.value());
-                        return null;
+                        String stringValue = null;
+
+                        HugoQuery queryAnn = p.getAnnotation(HugoQuery.class);
+                        if (queryAnn != null) {
+                            stringValue = queryParams.get(queryAnn.value());
+                        }
+
+                        HugoParam paramAnn = p.getAnnotation(HugoParam.class);
+                        if (paramAnn != null) {
+                            stringValue = pathParams.get(paramAnn.value());
+                        }
+
+                        if (stringValue == null) {
+                            stringValue = pathParams.get(p.getName()); // fallback
+                        }
+
+                        // convert naar juiste type
+                        return convertType(stringValue, p.getType());
                     })
                     .toArray();
 
             Object result = method.invoke(controller, args);
-
             return result instanceof HttpResponse ? (HttpResponse) result : null;
 
         } catch (Exception e) {
@@ -75,6 +90,18 @@ public class RouteEntry {
             return null;
         }
     }
+
+    private Object convertType(String value, Class<?> targetType) {
+        if (value == null) return null;
+        if (targetType == String.class) return value;
+        if (targetType == int.class || targetType == Integer.class) return Integer.parseInt(value);
+        if (targetType == boolean.class || targetType == Boolean.class) return Boolean.parseBoolean(value);
+        if (targetType == long.class || targetType == Long.class) return Long.parseLong(value);
+        if (targetType == double.class || targetType == Double.class) return Double.parseDouble(value);
+        // voeg meer types toe indien nodig
+        return value; // fallback
+    }
+
 
     public Object getControllerInstance() { return controllerInstance; }
     public Method getMethod() { return method; }
