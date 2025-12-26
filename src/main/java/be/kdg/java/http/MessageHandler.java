@@ -22,9 +22,8 @@ public class MessageHandler {
     }
 
     public String handleMessage(String path) {
-
         // Vind de route + path parameters
-        Routes.RouteEntryMatch match = routes.findRouteEntryFromPath(path);
+        RouteEntryMatch match = routes.findRouteEntryFromPath(path);
 
         if (match == null) {
             return HttpResponse.builder()
@@ -37,7 +36,6 @@ public class MessageHandler {
         RouteEntry route = match.route();
         Map<String, String> pathParams = match.pathParams();
 
-        // Execute controller method met path params
         HttpResponse response = route.executeMethod(pathParams);
 
         if (response == null) {
@@ -57,19 +55,7 @@ public class MessageHandler {
                         .build();
             }
 
-            String templatePath = "./src/main/java/be/kdg/java/views/" + viewName + ".html";
-            String templateContent = Files.readString(Paths.get(templatePath));
-
-            CharStream charStream = CharStreams.fromString(templateContent);
-            BasicJavaLexer lexer = new BasicJavaLexer(charStream);
-            CommonTokenStream tokens = new CommonTokenStream(lexer);
-            BasicJavaParser parser = new BasicJavaParser(tokens);
-
-            BasicJavaParser.TemplateContext context = parser.template();
-            Object model = response.getModel();
-
-            TemplateRenderer visitor = new TemplateRenderer(model);
-            String renderedHtml = visitor.visit(context);
+            String renderedHtml = renderTemplate(viewName, response.getModel());
 
             return HttpResponse.builder()
                     .statusCode(HttpCode.OK)
@@ -85,5 +71,19 @@ public class MessageHandler {
                     .header("Content-Type", "text/plain")
                     .build();
         }
+    }
+
+    private String renderTemplate(String viewName, Object model) throws Exception {
+        String templatePath = "./src/main/java/be/kdg/java/views/" + viewName + ".html";
+        String templateContent = Files.readString(Paths.get(templatePath));
+
+        CharStream charStream = CharStreams.fromString(templateContent);
+        BasicJavaLexer lexer = new BasicJavaLexer(charStream);
+        CommonTokenStream tokens = new CommonTokenStream(lexer);
+        BasicJavaParser parser = new BasicJavaParser(tokens);
+
+        BasicJavaParser.TemplateContext context = parser.template();
+        TemplateRenderer visitor = new TemplateRenderer(model);
+        return visitor.visit(context);
     }
 }
