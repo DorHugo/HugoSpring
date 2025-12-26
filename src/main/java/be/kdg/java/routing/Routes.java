@@ -3,7 +3,6 @@ package be.kdg.java.routing;
 import be.kdg.java.annotations.HugoController;
 import be.kdg.java.annotations.HugoGet;
 import be.kdg.java.annotations.HugoPost;
-import be.kdg.java.http.enums.HttpCode;
 import io.github.classgraph.ClassGraph;
 
 import java.lang.reflect.Method;
@@ -14,7 +13,6 @@ public class Routes {
     private static final Logger logger = Logger.getLogger(Routes.class.getName());
 
     private final List<RouteEntry> routes = new ArrayList<>();
-
 
     public Routes() {
         this.setupRoutes();
@@ -30,14 +28,13 @@ public class Routes {
             var controllers = scanResult
                     .getClassesWithAnnotation(HugoController.class.getName());
 
-            //Check if all controllers have unique value's
+            // Controleer dat base paths uniek zijn
             for (var classInfo : controllers) {
                 Class<?> clazz = classInfo.loadClass();
 
                 String basePath = clazz.getAnnotation(HugoController.class).value();
-
                 if (basePath == null)
-                    throw new IllegalStateException("Controller annotation cant be null " + clazz.getName());
+                    throw new IllegalStateException("Controller annotation can't be null " + clazz.getName());
 
                 if (seenPaths.contains(basePath))
                     throw new IllegalStateException("Duplicate controller route found: " + basePath + " in class " + clazz.getName());
@@ -46,7 +43,7 @@ public class Routes {
             }
             seenPaths.clear();
 
-            //Add Routes with right Post/Get Methods
+            // Voeg GET en POST routes toe
             for (var classInfo : controllers) {
                 setupGetRoutes(classInfo.loadClass());
                 setupPostRoutes(classInfo.loadClass());
@@ -56,86 +53,67 @@ public class Routes {
 
     private void setupGetRoutes(Class<?> clazz) {
         Set<String> seenFullPaths = new HashSet<>();
-
-        String basePath = normalizePath(
-                clazz.getAnnotation(HugoController.class).value()
-        );
+        String basePath = normalizePath(clazz.getAnnotation(HugoController.class).value());
 
         List<Method> methods = Arrays.stream(clazz.getDeclaredMethods())
-                .filter(method -> method.isAnnotationPresent(HugoGet.class))
+                .filter(m -> m.isAnnotationPresent(HugoGet.class))
                 .toList();
 
         for (var method : methods) {
             HugoGet annotation = method.getAnnotation(HugoGet.class);
+            String fullPath = basePath + normalizePath(annotation.value());
 
-            String methodPath = normalizePath(annotation.value());
-            String fullPath = basePath + methodPath;
+            if (seenFullPaths.contains(fullPath))
+                throw new IllegalStateException("Duplicate route found: " + fullPath + " in class " + clazz.getName());
 
-            if (seenFullPaths.contains(fullPath)) {
-                throw new IllegalStateException(
-                        "Duplicate controller route found: " + fullPath + " in class " + clazz.getName()
-                );
-            }
-
-            var route = new RouteEntry(clazz, method, fullPath, null);
+            var route = new RouteEntry(clazz, method, fullPath);
             routes.add(route);
-            logger.info("Added Get route: " + route);
-
+            logger.info("Added GET route: " + route);
             seenFullPaths.add(fullPath);
         }
     }
 
     private void setupPostRoutes(Class<?> clazz) {
         Set<String> seenFullPaths = new HashSet<>();
-
-        String basePath = normalizePath(
-                clazz.getAnnotation(HugoController.class).value()
-        );
+        String basePath = normalizePath(clazz.getAnnotation(HugoController.class).value());
 
         List<Method> methods = Arrays.stream(clazz.getDeclaredMethods())
-                .filter(method -> method.isAnnotationPresent(HugoPost.class))
+                .filter(m -> m.isAnnotationPresent(HugoPost.class))
                 .toList();
 
         for (var method : methods) {
             HugoPost annotation = method.getAnnotation(HugoPost.class);
+            String fullPath = basePath + normalizePath(annotation.value());
 
-            String methodPath = normalizePath(annotation.value());
-            String fullPath = basePath + methodPath;
+            if (seenFullPaths.contains(fullPath))
+                throw new IllegalStateException("Duplicate route found: " + fullPath + " in class " + clazz.getName());
 
-            if (seenFullPaths.contains(fullPath)) {
-                throw new IllegalStateException(
-                        "Duplicate method route found: " + fullPath + " in class " + clazz.getName()
-                );
-            }
-
-            var route = new RouteEntry(clazz, method, fullPath, null);
+            var route = new RouteEntry(clazz, method, fullPath);
             routes.add(route);
-            logger.info("Added Post route: " + fullPath);
-
+            logger.info("Added POST route: " + route);
             seenFullPaths.add(fullPath);
         }
     }
 
-
     private String normalizePath(String path) {
-        if (path == null || path.isBlank()) {
-            return "/";
-        }
+        if (path == null || path.isBlank()) return "/";
         return path.startsWith("/") ? path : "/" + path;
     }
-
 
     public List<RouteEntry> getRoutes() {
         return Collections.unmodifiableList(routes);
     }
 
 
-    public RouteEntry findRouteEntryFromPath(String path) {
+    public RouteEntryMatch findRouteEntryFromPath(String path) {
         for (RouteEntry route : routes) {
-            if (route.getFullPath().equals(path)) {
-                return route;
+            Map<String, String> params = route.match(path);
+            if (params != null) {
+                return new RouteEntryMatch(route, params);
             }
         }
         return null;
     }
+
+    public static record RouteEntryMatch(RouteEntry route, Map<String, String> pathParams) {}
 }

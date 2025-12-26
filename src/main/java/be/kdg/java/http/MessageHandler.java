@@ -1,16 +1,18 @@
 package be.kdg.java.http;
 
 import be.kdg.java.http.enums.HttpCode;
-import be.kdg.java.parser.*;
+import be.kdg.java.parser.BasicJavaLexer;
+import be.kdg.java.parser.BasicJavaParser;
+import be.kdg.java.parser.TemplateRenderer;
 import be.kdg.java.routing.RouteEntry;
 import be.kdg.java.routing.Routes;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 
-import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.Map;
 
 public class MessageHandler {
     private final Routes routes;
@@ -21,17 +23,39 @@ public class MessageHandler {
 
     public String handleMessage(String path) {
 
-        RouteEntry respondseRoute = routes.findRouteEntryFromPath(path);
+        // Vind de route + path parameters
+        Routes.RouteEntryMatch match = routes.findRouteEntryFromPath(path);
 
-        if (respondseRoute == null)
+        if (match == null) {
             return HttpResponse.builder()
                     .statusCode(HttpCode.NOT_FOUND)
+                    .body("Route not found: " + path)
+                    .header("Content-Type", "text/plain")
                     .build();
+        }
 
-        HttpResponse response = respondseRoute.executeMethod();
+        RouteEntry route = match.route();
+        Map<String, String> pathParams = match.pathParams();
+
+        // Execute controller method met path params
+        HttpResponse response = route.executeMethod(pathParams);
+
+        if (response == null) {
+            return HttpResponse.builder()
+                    .statusCode(HttpCode.INTERNAL_SERVER_ERROR)
+                    .body("Controller returned null")
+                    .header("Content-Type", "text/plain")
+                    .build();
+        }
 
         try {
             String viewName = response.getView();
+            if (viewName == null || viewName.isBlank()) {
+                return HttpResponse.builder()
+                        .statusCode(HttpCode.NO_CONTENT)
+                        .header("Content-Type", "text/plain")
+                        .build();
+            }
 
             String templatePath = "./src/main/java/be/kdg/java/views/" + viewName + ".html";
             String templateContent = Files.readString(Paths.get(templatePath));
@@ -62,6 +86,4 @@ public class MessageHandler {
                     .build();
         }
     }
-
-
 }
