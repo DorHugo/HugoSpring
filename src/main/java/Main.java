@@ -1,5 +1,5 @@
-import be.kdg.java.http.HttpListener;
-import be.kdg.java.http.MessageHandler;
+import be.kdg.java.http.listener.HttpListener;
+import be.kdg.java.http.handler.MessageHandler;
 
 import java.io.IOException;
 import java.util.logging.Level;

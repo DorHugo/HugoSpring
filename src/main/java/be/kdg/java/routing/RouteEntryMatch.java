@@ -1,6 +1,4 @@
-package be.kdg.java.http;
-
-import be.kdg.java.routing.RouteEntry;
+package be.kdg.java.routing;
 
 import java.util.Map;
 

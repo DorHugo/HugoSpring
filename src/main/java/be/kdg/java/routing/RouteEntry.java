@@ -2,7 +2,7 @@ package be.kdg.java.routing;
 
 import be.kdg.java.annotations.HugoParam;
 import be.kdg.java.annotations.HugoQuery;
-import be.kdg.java.http.HttpResponse;
+import be.kdg.java.http.response.HttpResponse;
 
 import java.lang.reflect.Method;
 import java.util.*;
@@ -98,8 +98,8 @@ public class RouteEntry {
         if (targetType == boolean.class || targetType == Boolean.class) return Boolean.parseBoolean(value);
         if (targetType == long.class || targetType == Long.class) return Long.parseLong(value);
         if (targetType == double.class || targetType == Double.class) return Double.parseDouble(value);
-        // voeg meer types toe indien nodig
-        return value; // fallback
+
+        return value;
     }
 
 

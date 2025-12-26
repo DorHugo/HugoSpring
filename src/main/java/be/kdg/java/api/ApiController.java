@@ -5,7 +5,7 @@ import be.kdg.java.annotations.HugoController;
 import be.kdg.java.annotations.HugoGet;
 import be.kdg.java.annotations.HugoParam;
 import be.kdg.java.annotations.HugoQuery;
-import be.kdg.java.http.HttpResponse;
+import be.kdg.java.http.response.HttpResponse;
 import be.kdg.java.http.enums.HttpCode;
 
 @HugoController("/api/hugos")

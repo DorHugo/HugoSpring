@@ -3,7 +3,6 @@ package be.kdg.java.routing;
 import be.kdg.java.annotations.HugoController;
 import be.kdg.java.annotations.HugoGet;
 import be.kdg.java.annotations.HugoPost;
-import be.kdg.java.http.RouteEntryMatch;
 import io.github.classgraph.ClassGraph;
 
 import java.lang.reflect.Method;

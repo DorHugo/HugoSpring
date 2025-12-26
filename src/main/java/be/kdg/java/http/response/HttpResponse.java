@@ -1,4 +1,4 @@
-package be.kdg.java.http;
+package be.kdg.java.http.response;
 
 import be.kdg.java.http.enums.HttpCode;
 
@@ -21,6 +21,7 @@ public class HttpResponse {
         return new HttpResponse();
     }
 
+    // Builder methods
     public HttpResponse statusCode(HttpCode statusCode) {
         this.statusCode = statusCode;
         this.statusMessage = statusCode.getMessage();
@@ -57,31 +58,32 @@ public class HttpResponse {
         return this;
     }
 
+    // Getters
+    public String getProtocolVersion() {
+        return protocolVersion;
+    }
+
+    public HttpCode getStatusCode() {
+        return statusCode;
+    }
+
+    public String getStatusMessage() {
+        return statusMessage;
+    }
+
+    public Map<String, String> getHeaders() {
+        return new HashMap<>(headers);
+    }
+
+    public String getBody() {
+        return body;
+    }
+
     public String getView() {
         return view;
     }
 
     public Object getModel() {
         return model;
-    }
-
-    public String build() {
-        StringBuilder response = new StringBuilder();
-
-        response.append(protocolVersion).append(" ")
-                .append(statusCode.getCode()).append(" ")
-                .append(statusMessage).append("\r\n");
-
-        for (Map.Entry<String, String> header : headers.entrySet()) {
-            response.append(header.getKey()).append(": ").append(header.getValue()).append("\r\n");
-        }
-
-        response.append("\r\n");
-
-        if (body != null && !body.isEmpty()) {
-            response.append(body);
-        }
-
-        return response.toString();
     }
 }
