@@ -13,7 +13,6 @@ public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
     @Override
     public String visitTemplate(BasicJavaParser.TemplateContext ctx) {
         StringBuilder sb = new StringBuilder();
-
         for (int i = 0; i < ctx.getChildCount(); i++) {
             String result = visit(ctx.getChild(i));
             if (result != null) {
@@ -32,7 +31,8 @@ public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
     public String visitModelProperty(BasicJavaParser.ModelPropertyContext ctx) {
         String propertyName = ctx.ID().getText();
         Object value = resolveProperty(model, propertyName);
-        return value != null ? String.valueOf(value) : "";
+
+        return value != null ? String.valueOf(value) : "[Property " + propertyName + " not found]";
     }
 
     @Override
@@ -42,7 +42,6 @@ public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
 
     private Object resolveProperty(Object obj, String memberName) {
         if (obj == null) return null;
-
         try {
             Method method = obj.getClass().getMethod(memberName);
             return method.invoke(obj);
