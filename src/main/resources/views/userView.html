@@ -2,13 +2,68 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>User view</title>
+    <title>User Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #74ebd5, #ACB6E5);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .user-card {
+            background-color: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 300px;
+        }
+
+        .user-card h1 {
+            margin: 0;
+            color: #333;
+        }
+
+        .user-card h2 {
+            margin: 10px 0 0;
+            color: #555;
+            font-weight: normal;
+        }
+
+        .user-card h3 {
+            margin: 10px 0 20px;
+            color: #777;
+            font-weight: normal;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            background-color: #ff9800;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
 </head>
 <body>
-<div>
-    <h1>Welcome, @model.getId !</h1>
-    <h2>Welcome, @model.getName !</h2>
-    <h3>Welcome, @model.isAdmin !</h3>
+<div class="user-card">
+    <h1>Welcome, @model.getName!</h1>
+    <h2>Your ID: @model.getId</h2>
+    <h3>Status:
+        <span class="status">
+                @if(model.isAdmin) {
+                    Admin
+                } else {
+                    User
+                }
+            </span>
+    </h3>
 </div>
 </body>
 </html>

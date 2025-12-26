@@ -1,20 +1,91 @@
-<form action="/api/user/" method="post">
-    <label>id:</label><br>
-    <input type="number" name="id" /><br>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Form</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #89f7fe, #66a6ff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
 
-    <label>Naam:</label><br>
-    <input type="text" name="name" /><br>
+        .form-container {
+            background-color: white;
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 350px;
+        }
 
-    <label>isAdmin:</label>
-    <input type="checkbox" name="admin" /><br>
+        .form-container h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
 
-    <button type="submit">Verstuur</button>
-</form>
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
 
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
 
-<div>
-    <h1>Welcome, @model !</h1>
-    <h1>Welcome, @model.getId !</h1>
-    <h2>Welcome, @model.getName !</h2>
-    <h3>Welcome, @model.isAdmin !</h3>
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            border-color: #66a6ff;
+            outline: none;
+            box-shadow: 0 0 5px rgba(102, 166, 255, 0.5);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #66a6ff;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #558bff;
+        }
+    </style>
+</head>
+<body>
+<div class="form-container">
+    <h2>Voeg een gebruiker toe</h2>
+    <form action="/api/user/" method="post">
+        <label for="id">ID:</label>
+        <input type="number" id="id" name="id" required />
+
+        <label for="name">Naam:</label>
+        <input type="text" id="name" name="name" required />
+
+        <label for="admin">isAdmin:</label>
+        <input type="text" id="admin" name="admin" placeholder="true/false" required />
+
+        <button type="submit">Verstuur</button>
+    </form>
 </div>
+</body>
+</html>

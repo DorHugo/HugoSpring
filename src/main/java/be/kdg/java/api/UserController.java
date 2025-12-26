@@ -38,7 +38,7 @@ public class UserController {
         User user = new User(id,username, isAdmin);
         return  HttpResponse.builder()
             .statusCode(HttpCode.CREATED)
-                .view("testmodel")
+                .view("userView")
                 .model(user);
     }
 }
