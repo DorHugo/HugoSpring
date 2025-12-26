@@ -7,14 +7,19 @@ import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.io.FileNotFoundException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 
 
 public class ViewTemplateRenderer {
     public String render(String viewName, Object model) throws Exception {
-        String templatePath = "./src/main/java/be/kdg/java/views/" + viewName + ".html";
-        String templateContent = Files.readString(Paths.get(templatePath));
+        InputStream inputStream = getClass().getClassLoader().getResourceAsStream("views/" + viewName + ".html");
+        if (inputStream == null) {
+            throw new FileNotFoundException("View " + viewName + " not found in /views");
+        }
+
+        String templateContent = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
 
         CharStream charStream = CharStreams.fromString(templateContent);
         BasicJavaLexer lexer = new BasicJavaLexer(charStream);
@@ -26,5 +31,6 @@ public class ViewTemplateRenderer {
         TemplateRenderer visitor = new TemplateRenderer(model);
         return visitor.visit(context);
     }
+
 }
 

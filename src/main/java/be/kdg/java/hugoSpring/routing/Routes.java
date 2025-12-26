@@ -107,6 +107,12 @@ public class Routes {
 
     public RouteEntryMatch findRouteEntryFromPath(String path) {
         for (RouteEntry route : routes) {
+            if (route.getPathVariables().isEmpty() && route.getFullPath().equals(path)) {
+                return new RouteEntryMatch(route, Map.of());
+            }
+        }
+
+        for (RouteEntry route : routes) {
             Map<String, String> params = route.match(path);
             if (params != null) {
                 return new RouteEntryMatch(route, params);

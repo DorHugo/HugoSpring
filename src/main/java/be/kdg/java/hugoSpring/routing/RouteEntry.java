@@ -7,16 +7,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-/**
- * REFACTORED - Follows SRP
- * SINGLE RESPONSIBILITY: Represent a route entry and match requests
- * Reason to change: Route data structure changes
- *
- * Delegates to:
- * - PathMatcher: Path pattern matching
- * - ParameterResolver: Parameter resolution
- * - MethodInvoker: Method invocation via reflection
- */
 public class RouteEntry {
     private final Object controllerInstance;
     private final Method method;
@@ -47,21 +37,18 @@ public class RouteEntry {
 
     public HttpResponse executeMethod(Map<String, String> pathParams, Map<String, String> queryParams) {
         try {
-            // Resolve method parameters from request data
             Object[] args = parameterResolver.resolveParameters(
                 method.getParameters(),
                 pathParams,
                 queryParams
             );
 
-            // Invoke method
             Object result = methodInvoker.invoke(
                 (Class<?>) controllerInstance,
                 method,
                 args
             );
 
-            // Return as HttpResponse if applicable
             return result instanceof HttpResponse ? (HttpResponse) result : null;
 
         } catch (Exception e) {
@@ -70,7 +57,6 @@ public class RouteEntry {
         }
     }
 
-    // ... existing code ...
     public Object getControllerInstance() { return controllerInstance; }
     public Method getMethod() { return method; }
     public String getFullPath() { return fullPath; }

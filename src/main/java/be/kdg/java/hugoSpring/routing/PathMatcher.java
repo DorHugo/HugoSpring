@@ -26,19 +26,20 @@ public class PathMatcher {
     public Map<String, String> match(String routePath, String requestPath) {
         Pattern pattern = buildPattern(routePath);
         Matcher matcher = pattern.matcher(requestPath);
-        
+
         if (!matcher.matches()) {
             return null;
         }
 
         List<String> variables = extractVariables(routePath);
         Map<String, String> params = new HashMap<>();
-        
+
         for (int i = 0; i < variables.size(); i++) {
             params.put(variables.get(i), matcher.group(i + 1));
         }
-        
+
         return params;
     }
+
 }
 
