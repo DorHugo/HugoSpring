@@ -33,7 +33,7 @@ public class MessageHandler {
         try {
             String viewName = response.getView();
 
-            String templatePath = "./src/main/java/be/kdg/java/views/" + viewName+".html";
+            String templatePath = "./src/main/java/be/kdg/java/views/" + viewName + ".html";
             String templateContent = Files.readString(Paths.get(templatePath));
 
             CharStream charStream = CharStreams.fromString(templateContent);
@@ -43,19 +43,24 @@ public class MessageHandler {
 
             BasicJavaParser.TemplateContext context = parser.template();
             Object model = response.getModel();
+
             TemplateRenderer visitor = new TemplateRenderer(model);
             String renderedHtml = visitor.visit(context);
 
-            response.body(renderedHtml);
-            response.header("Content-Type", "text/html");
+            return HttpResponse.builder()
+                    .statusCode(HttpCode.OK)
+                    .body(renderedHtml)
+                    .header("Content-Type", "text/html")
+                    .build();
 
         } catch (Exception e) {
             e.printStackTrace();
-            response.statusCode(HttpCode.INTERNAL_SERVER_ERROR)
-                    .body("Un able to parse view")
-                    .header("Content-Type", "text/plain");
+            return HttpResponse.builder()
+                    .statusCode(HttpCode.INTERNAL_SERVER_ERROR)
+                    .body("Unable to parse view: " + e.getMessage())
+                    .header("Content-Type", "text/plain")
+                    .build();
         }
-        return response.build();
     }
 
 
