@@ -1,7 +1,8 @@
 package be.kdg.java.hugoSpring.routing;
 
-import be.kdg.java.hugoSpring.annotations.HugoParam;
+import be.kdg.java.hugoSpring.annotations.HugoPathParam;
 import be.kdg.java.hugoSpring.annotations.HugoQuery;
+import be.kdg.java.hugoSpring.annotations.HugoRequestParam;
 
 import java.lang.reflect.Parameter;
 import java.util.Arrays;
@@ -11,17 +12,20 @@ public class ParameterResolver {
     
     private final TypeConverter typeConverter = new TypeConverter();
 
-    public Object[] resolveParameters(Parameter[] methodParams, 
-                                      Map<String, String> pathParams, 
-                                      Map<String, String> queryParams) {
+    public Object[] resolveParameters(Parameter[] methodParams,
+                                      Map<String, String> pathParams,
+                                      Map<String, String> queryParams,
+                                      Map<String, String> bodyParams) {
+
         return Arrays.stream(methodParams)
-                .map(p -> resolveParameter(p, pathParams, queryParams))
+                .map(p -> resolveParameter(p, pathParams, queryParams,bodyParams))
                 .toArray();
     }
 
-    private Object resolveParameter(Parameter param, 
-                                    Map<String, String> pathParams, 
-                                    Map<String, String> queryParams) {
+    private Object resolveParameter(Parameter param,
+                                    Map<String, String> pathParams,
+                                    Map<String, String> queryParams,
+                                    Map<String, String> bodyParams) {
         String stringValue = null;
 
         // Check @HugoQuery annotation
@@ -31,9 +35,14 @@ public class ParameterResolver {
         }
 
         // Check @HugoParam annotation for path variables
-        HugoParam paramAnn = param.getAnnotation(HugoParam.class);
+        HugoPathParam paramAnn = param.getAnnotation(HugoPathParam.class);
         if (paramAnn != null) {
             stringValue = pathParams.get(paramAnn.value());
+        }
+
+        HugoRequestParam requestAnn = param.getAnnotation(HugoRequestParam.class);
+        if (requestAnn != null) {
+            stringValue = bodyParams.get(requestAnn.value());
         }
 
         // Fallback: try parameter name as path variable

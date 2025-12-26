@@ -9,17 +9,6 @@ import be.kdg.java.hugoSpring.http.routing.RequestRouter;
 import be.kdg.java.hugoSpring.http.routing.ResponseBuilder;
 import be.kdg.java.hugoSpring.routing.Routes;
 
-/**
- * REFACTORED - Follows SRP
- * SINGLE RESPONSIBILITY: Orchestrate HTTP request handling
- * Reason to change: Request handling flow logic changes
- *
- * Delegates to:
- * - RequestRouter: Route request to controller
- * - ViewTemplateRenderer: Render template views
- * - ResponseBuilder: Build HTTP responses
- * - HttpResponseFormatter: Format response to HTTP string
- */
 public class MessageHandler {
 
     private final RequestRouter requestRouter;
@@ -37,10 +26,10 @@ public class MessageHandler {
         this.responseFormatter = new HttpResponseFormatter();
     }
 
-    public String handleMessage(String path) {
+    public String handleMessage(String path,String body) {
         try {
             // 1. Route request to controller
-            HttpResponse response = requestRouter.route(path);
+            HttpResponse response = requestRouter.route(path,body);
 
             // 2. If view needed, render it
             if (response.getView() != null && !response.getView().isBlank()) {

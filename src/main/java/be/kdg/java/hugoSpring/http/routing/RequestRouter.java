@@ -1,5 +1,6 @@
 package be.kdg.java.hugoSpring.http.routing;
 
+import be.kdg.java.hugoSpring.http.request.BodyParser;
 import be.kdg.java.hugoSpring.http.response.HttpResponse;
 import be.kdg.java.hugoSpring.http.request.UrlParser;
 import be.kdg.java.hugoSpring.http.enums.HttpCode;
@@ -7,6 +8,7 @@ import be.kdg.java.hugoSpring.routing.RouteEntry;
 import be.kdg.java.hugoSpring.routing.RouteEntryMatch;
 import be.kdg.java.hugoSpring.routing.Routes;
 
+import java.io.UnsupportedEncodingException;
 import java.util.Map;
 
 public class RequestRouter {
@@ -19,13 +21,13 @@ public class RequestRouter {
         this.urlParser = urlParser;
     }
 
-    public HttpResponse route(String path) {
+    public HttpResponse route(String path, String body) throws UnsupportedEncodingException {
         // Parse URL
-        String[] parts = urlParser.splitPathAndQuery(path);
-        String requestPath = parts[0];
-        Map<String, String> queryParams = urlParser.parseQueryString(
-            parts.length > 1 ? parts[1] : ""
-        );
+        String[] urlParts = urlParser.splitPathAndQuery(path);
+
+        String requestPath = urlParts[0];
+        Map<String, String> queryParams = urlParser.parseQueryString(urlParts.length > 1 ? urlParts[1] : "");
+        Map<String,String> bodyParams = BodyParser.parseFormData(body);
 
         // Find matching route
         RouteEntryMatch match = routes.findRouteEntryFromPath(requestPath);
@@ -38,7 +40,7 @@ public class RequestRouter {
         RouteEntry route = match.route();
         Map<String, String> pathParams = urlParser.decodeMap(match.pathParams());
         
-        HttpResponse response = route.executeMethod(pathParams, queryParams);
+        HttpResponse response = route.executeMethod(pathParams, queryParams,bodyParams);
         
         if (response == null) {
             return createErrorResponse(HttpCode.INTERNAL_SERVER_ERROR,

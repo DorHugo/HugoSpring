@@ -3,7 +3,7 @@ package be.kdg.java.api;
 
 import be.kdg.java.hugoSpring.annotations.HugoController;
 import be.kdg.java.hugoSpring.annotations.HugoGet;
-import be.kdg.java.hugoSpring.annotations.HugoParam;
+import be.kdg.java.hugoSpring.annotations.HugoPathParam;
 import be.kdg.java.hugoSpring.annotations.HugoQuery;
 import be.kdg.java.hugoSpring.http.response.HttpResponse;
 import be.kdg.java.hugoSpring.http.enums.HttpCode;
@@ -14,8 +14,8 @@ public class ApiController {
     }
 
     @HugoGet("/LetsGo/{name}/{admin}")
-    public HttpResponse GetHgo(@HugoParam("name") String name,
-                               @HugoParam("admin") boolean admin,
+    public HttpResponse GetHgo(@HugoPathParam("name") String name,
+                               @HugoPathParam("admin") boolean admin,
                                @HugoQuery("id") int id) {
         User user = new User(id,name, admin);
 

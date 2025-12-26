@@ -48,8 +48,9 @@ public class HttpListener {
 
             HttpRequestData request = requestReader.read(reader);
             String path = request.path();
+            String body = request.body();
 
-            String response = handler.handleMessage(path);
+            String response = handler.handleMessage(path,body);
 
             responseWriter.write(dos, response);
 

@@ -11,7 +11,7 @@ public class UserController {
     }
 
     @HugoGet("/{id}")
-    public HttpResponse getUser(@HugoParam("id") int id) {
+    public HttpResponse getUser(@HugoPathParam("id") int id) {
         User user = new User(id,"admin", true);
 
         return HttpResponse.builder()
@@ -31,9 +31,11 @@ public class UserController {
     }
 
     @HugoPost("/")
-    public HttpResponse postNewUser(){
+    public HttpResponse postNewUser(@HugoRequestParam("id") int id,
+                                    @HugoRequestParam("name") String username,
+                                    @HugoRequestParam("admin") boolean isAdmin) {
 
-        User user = new User(1,"admin", true);
+        User user = new User(id,username, isAdmin);
         return  HttpResponse.builder()
             .statusCode(HttpCode.CREATED)
                 .view("testmodel")

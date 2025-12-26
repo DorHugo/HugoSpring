@@ -35,18 +35,19 @@ public class RouteEntry {
     }
 
 
-    public HttpResponse executeMethod(Map<String, String> pathParams, Map<String, String> queryParams) {
+    public HttpResponse executeMethod(Map<String, String> pathParams, Map<String, String> queryParams, Map<String, String> bodyParams) {
         try {
             Object[] args = parameterResolver.resolveParameters(
-                method.getParameters(),
-                pathParams,
-                queryParams
+                    method.getParameters(),
+                    pathParams,
+                    queryParams,
+                    bodyParams
             );
 
             Object result = methodInvoker.invoke(
-                (Class<?>) controllerInstance,
-                method,
-                args
+                    (Class<?>) controllerInstance,
+                    method,
+                    args
             );
 
             return result instanceof HttpResponse ? (HttpResponse) result : null;
@@ -57,10 +58,21 @@ public class RouteEntry {
         }
     }
 
-    public Object getControllerInstance() { return controllerInstance; }
-    public Method getMethod() { return method; }
-    public String getFullPath() { return fullPath; }
-    public List<String> getPathVariables() { return Collections.unmodifiableList(pathVariables); }
+    public Object getControllerInstance() {
+        return controllerInstance;
+    }
+
+    public Method getMethod() {
+        return method;
+    }
+
+    public String getFullPath() {
+        return fullPath;
+    }
+
+    public List<String> getPathVariables() {
+        return Collections.unmodifiableList(pathVariables);
+    }
 
     @Override
     public String toString() {
