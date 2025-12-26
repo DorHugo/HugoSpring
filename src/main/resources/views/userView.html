@@ -57,9 +57,9 @@
     <h2>Your ID: @model.getId</h2>
     <h3>Status:
         <span class="status">
-                @if(model.isAdmin) {
+                @if(@model.isAdmin){
                     Admin
-                } else {
+                } @else {
                     User
                 }
             </span>

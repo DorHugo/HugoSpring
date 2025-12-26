@@ -13,7 +13,7 @@ public class ApiController {
     public ApiController() {
     }
 
-    @HugoGet("/LetsGo/{name}/{admin}")
+    @HugoGet("/{name}/{admin}")
     public HttpResponse GetHgo(@HugoPathParam("name") String name,
                                @HugoPathParam("admin") boolean admin,
                                @HugoQuery("id") int id) {

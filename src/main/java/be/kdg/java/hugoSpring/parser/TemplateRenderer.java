@@ -40,6 +40,23 @@ public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
         return ctx.getText();
     }
 
+    @Override
+    public String visitIfStatement(BasicJavaParser.IfStatementContext ctx) {
+        // 1. Evalueer de expressie (bijv. @model.isAdmin)
+        String conditionResult = visit(ctx.expr());
+        boolean isTrue = "true".equalsIgnoreCase(conditionResult);
+
+        if (isTrue) {
+            // Render het eerste template blok (het IF blok)
+            return visit(ctx.template(0));
+        } else if (ctx.ELSE_KW() != null) {
+            // Als er een @else is, render het tweede template blok
+            return visit(ctx.template(1));
+        }
+
+        return "";
+    }
+
     private Object resolveProperty(Object obj, String memberName) {
         if (obj == null) return null;
         try {

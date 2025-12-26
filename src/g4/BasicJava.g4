@@ -8,11 +8,11 @@ expr
     ;
 
 ifStatement
-    : IF_KW LPAREN expr RPAREN LBRACE template RBRACE
+    : IF_KW WS? LPAREN WS? expr WS? RPAREN WS? LBRACE template RBRACE (WS? ELSE_KW WS? LBRACE template RBRACE)?
     ;
 
 forStatement
-    : FOR_KW LPAREN ID IN_KW expr RPAREN LBRACE template RBRACE
+    : FOR_KW WS? LPAREN WS? ID WS+ IN_KW WS+ expr WS? RPAREN WS? LBRACE template RBRACE
     ;
 
 text
@@ -23,6 +23,7 @@ MODEL_KW : '@model' ;
 IF_KW    : '@if' ;
 FOR_KW   : '@for' ;
 IN_KW    : 'in' ;
+ELSE_KW : '@else' ;
 
 LPAREN : '(' ;
 RPAREN : ')' ;
