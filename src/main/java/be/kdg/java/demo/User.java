@@ -1,4 +1,4 @@
-package be.kdg.java.api;
+package be.kdg.java.demo;
 
 public class User {
     private final int id;

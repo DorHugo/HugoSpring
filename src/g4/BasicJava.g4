@@ -3,8 +3,8 @@ grammar BasicJava;
 template : (expr | ifStatement | forStatement | text)* ;
 
 expr
-    : MODEL_KW DOT ID  #ModelProperty
-    | MODEL_KW         #ModelBase
+    : (MODEL_KW | VAR_REF) DOT ID  #ModelProperty
+    | (MODEL_KW | VAR_REF)         #ModelBase
     ;
 
 ifStatement
@@ -24,6 +24,8 @@ IF_KW    : '@if' ;
 FOR_KW   : '@for' ;
 IN_KW    : 'in' ;
 ELSE_KW : '@else' ;
+
+VAR_REF : '@' [a-zA-Z_][a-zA-Z0-9_]* ;
 
 LPAREN : '(' ;
 RPAREN : ')' ;

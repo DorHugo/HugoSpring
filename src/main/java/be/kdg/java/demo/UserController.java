@@ -1,18 +1,22 @@
-package be.kdg.java.api;
+package be.kdg.java.demo;
 
 
 import be.kdg.java.hugoSpring.annotations.*;
 import be.kdg.java.hugoSpring.http.enums.HttpCode;
 import be.kdg.java.hugoSpring.http.response.HttpResponse;
 
+import java.util.List;
+
 @HugoController("/api/user")
 public class UserController {
+    private final userService service;
     public UserController() {
+        this.service = new userService();
     }
 
     @HugoGet("/{id}")
     public HttpResponse getUser(@HugoPathParam("id") int id) {
-        User user = new User(id,"admin", true);
+        var user = service.getUser(id);
 
         return HttpResponse.builder()
                 .statusCode(HttpCode.OK)
@@ -22,12 +26,19 @@ public class UserController {
 
     @HugoGet("/add")
     public HttpResponse getAddUserView() {
-        User user = new User(1,"admin", true);
-
         return HttpResponse.builder()
                 .statusCode(HttpCode.OK)
-                .view("AddUser")
-                .model(user);
+                .view("AddUser");
+    }
+
+    @HugoGet("/all")
+    public HttpResponse getAllUsers() {
+        List<User> users = service.getUsers();
+
+        return  HttpResponse.builder()
+                .statusCode(HttpCode.CREATED)
+                .view("AllUsers")
+                .model(users);
     }
 
     @HugoPost("/")
