@@ -46,7 +46,7 @@ public class UserController {
                                     @HugoRequestParam("name") String username,
                                     @HugoRequestParam("admin") boolean isAdmin) {
 
-        User user = new User(id,username, isAdmin);
+        var user = service.newUser(new User(id, username, isAdmin));
         return  HttpResponse.builder()
             .statusCode(HttpCode.CREATED)
                 .view("userView")

@@ -45,7 +45,7 @@ public class RouteEntry {
             );
 
             Object result = methodInvoker.invoke(
-                    (Class<?>) controllerInstance,
+                    controllerInstance,
                     method,
                     args
             );

@@ -13,6 +13,7 @@ public class Routes {
     private static final Logger logger = Logger.getLogger(Routes.class.getName());
 
     private final List<RouteEntry> routes = new ArrayList<>();
+    private final Map<Class<?>, Object> singletonInstances = new HashMap<>();
 
     public Routes() {
         this.setupRoutes();
@@ -43,6 +44,18 @@ public class Routes {
             }
             seenPaths.clear();
 
+            // Create singleton instances for all controllers
+            for (var classInfo : controllers) {
+                Class<?> clazz = classInfo.loadClass();
+                try {
+                    Object instance = clazz.getDeclaredConstructor().newInstance();
+                    singletonInstances.put(clazz, instance);
+                    logger.info("Created singleton instance for controller: " + clazz.getName());
+                } catch (Exception e) {
+                    throw new IllegalStateException("Failed to instantiate controller: " + clazz.getName(), e);
+                }
+            }
+
             // Voeg GET en POST routes toe
             for (var classInfo : controllers) {
                 setupGetRoutes(classInfo.loadClass());
@@ -66,7 +79,8 @@ public class Routes {
             if (seenFullPaths.contains(fullPath))
                 throw new IllegalStateException("Duplicate route found: " + fullPath + " in class " + clazz.getName());
 
-            var route = new RouteEntry(clazz, method, fullPath);
+            Object controllerInstance = singletonInstances.get(clazz);
+            var route = new RouteEntry(controllerInstance, method, fullPath);
             routes.add(route);
             logger.info("Added GET route: " + route);
             seenFullPaths.add(fullPath);
@@ -88,7 +102,8 @@ public class Routes {
             if (seenFullPaths.contains(fullPath))
                 throw new IllegalStateException("Duplicate route found: " + fullPath + " in class " + clazz.getName());
 
-            var route = new RouteEntry(clazz, method, fullPath);
+            Object controllerInstance = singletonInstances.get(clazz);
+            var route = new RouteEntry(controllerInstance, method, fullPath);
             routes.add(route);
             logger.info("Added POST route: " + route);
             seenFullPaths.add(fullPath);

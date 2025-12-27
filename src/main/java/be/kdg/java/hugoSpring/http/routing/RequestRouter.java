@@ -8,7 +8,6 @@ import be.kdg.java.hugoSpring.routing.RouteEntry;
 import be.kdg.java.hugoSpring.routing.RouteEntryMatch;
 import be.kdg.java.hugoSpring.routing.Routes;
 
-import java.io.UnsupportedEncodingException;
 import java.util.Map;
 
 public class RequestRouter {
@@ -21,7 +20,7 @@ public class RequestRouter {
         this.urlParser = urlParser;
     }
 
-    public HttpResponse route(String path, String body) throws UnsupportedEncodingException {
+    public HttpResponse route(String path, String body) {
         // Parse URL
         String[] urlParts = urlParser.splitPathAndQuery(path);
 
