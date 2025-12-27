@@ -1,5 +1,6 @@
 package be.kdg.java.hugoSpring.http.routing;
 
+import be.kdg.java.hugoSpring.http.enums.ContentType;
 import be.kdg.java.hugoSpring.http.request.BodyParser;
 import be.kdg.java.hugoSpring.http.response.HttpResponse;
 import be.kdg.java.hugoSpring.http.request.UrlParser;
@@ -20,27 +21,43 @@ public class RequestRouter {
         this.urlParser = urlParser;
     }
 
-    public HttpResponse route(String path, String body) {
-        // Parse URL
+    public HttpResponse route(String path, String body, Map<String, String> headers) {
+        // Split URL into path and query parameters
         String[] urlParts = urlParser.splitPathAndQuery(path);
-
         String requestPath = urlParts[0];
-        Map<String, String> queryParams = urlParser.parseQueryString(urlParts.length > 1 ? urlParts[1] : "");
-        Map<String,String> bodyParams = BodyParser.parseFormData(body);
 
-        // Find matching route
+        // Parse query parameters if length > 1
+        Map<String, String> queryParams = urlParser.parseQueryString(urlParts.length > 1 ? urlParts[1] : null);
+
+        // Parse body parameters based on Content-Type
+        Map<String, String> bodyParams = Map.of();
+        if (body != null && !body.isEmpty()) {
+            String contentTypeRaw = headers.get("Content-Type");
+            ContentType contentType = ContentType.fromString(contentTypeRaw);
+
+            // Parse form data
+            if (contentType == ContentType.APPLICATION_FORM_URLENCODED) {
+                bodyParams = BodyParser.parseFormData(body);
+            }
+            //Could support more content types here (e.g., JSON) in the future
+        }
+
+        // Find a matching route
         RouteEntryMatch match = routes.findRouteEntryFromPath(requestPath);
+
+        // If no route found, return 404 response
         if (match == null) {
-            return createErrorResponse(HttpCode.NOT_FOUND, 
+            return createErrorResponse(HttpCode.NOT_FOUND,
                 "Route not found: " + requestPath,"NotFound");
         }
 
-        // Execute controller method
-        RouteEntry route = match.route();
+        // Uncode Path params to remove %20 with space, etc.
         Map<String, String> pathParams = urlParser.decodeMap(match.pathParams());
-        
-        HttpResponse response = route.executeMethod(pathParams, queryParams,bodyParams);
-        
+
+        // Execute the matched route's method
+        HttpResponse response = match.route().executeMethod(pathParams, queryParams,bodyParams);
+
+        // If the controller method returned null, return 500 response
         if (response == null) {
             return createErrorResponse(HttpCode.INTERNAL_SERVER_ERROR,
                 "Controller returned null","ControllerNull");

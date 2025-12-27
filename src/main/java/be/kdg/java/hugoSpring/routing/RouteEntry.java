@@ -35,8 +35,12 @@ public class RouteEntry {
     }
 
 
-    public HttpResponse executeMethod(Map<String, String> pathParams, Map<String, String> queryParams, Map<String, String> bodyParams) {
+    public HttpResponse executeMethod(
+            Map<String, String> pathParams,
+            Map<String, String> queryParams,
+            Map<String, String> bodyParams) {
         try {
+            // Bind parameters with the right Annotated object
             Object[] args = parameterResolver.resolveParameters(
                     method.getParameters(),
                     pathParams,
@@ -44,6 +48,7 @@ public class RouteEntry {
                     bodyParams
             );
 
+            // Invoke the method on the controller instance with the resolved arguments
             Object result = methodInvoker.invoke(
                     controllerInstance,
                     method,
@@ -57,11 +62,6 @@ public class RouteEntry {
             return null;
         }
     }
-
-    public Object getControllerInstance() {
-        return controllerInstance;
-    }
-
     public Method getMethod() {
         return method;
     }

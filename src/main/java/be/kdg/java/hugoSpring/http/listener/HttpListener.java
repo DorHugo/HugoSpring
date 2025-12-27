@@ -33,8 +33,10 @@ public class HttpListener {
         var isActive = true;
         logger.log(Level.INFO, "Starting HTTP server on port " + port);
 
+        // Open a server socket to listen for incoming connections
         try (var serverSocket = new ServerSocket(port)) {
             while (isActive) {
+                // Accept incoming request and handle the connection
                 try (var socket = serverSocket.accept()) {
                     handleConnection(socket);
                 }
@@ -43,21 +45,22 @@ public class HttpListener {
     }
 
     private void handleConnection(Socket socket) {
+        // Read the Http reques
         try (var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
              var dos = new DataOutputStream(socket.getOutputStream())) {
 
+            // Parse everything in their own parts, body, header,path,protocol and method("GET","POST",...)
             HttpRequestData request = requestReader.read(reader);
-            String path = request.path();
-            String body = request.body();
 
-            String response = handler.handleMessage(path,body);
+            // Handle the request and generate a response
+            String response = handler.handleMessage(
+                    request.path(),
+                    request.body(),
+                    request.headers()
+            );
 
+            // Write the response back to the client
             responseWriter.write(dos, response);
-
-            if (path.equals("/stop")) {
-                logger.log(Level.INFO, "Shutdown signal received");
-                System.exit(0);
-            }
 
         } catch (IOException e) {
             logger.log(Level.WARNING, "Connection error: " + e.getMessage());

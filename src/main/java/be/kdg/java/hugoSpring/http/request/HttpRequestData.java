@@ -1,6 +1,8 @@
 package be.kdg.java.hugoSpring.http.request;
 
 
-public record HttpRequestData(String method, String path, String protocol, String headers,String body) {
+import java.util.Map;
+
+public record HttpRequestData(String method, String path, String protocol, Map<String,String> headers, String body) {
 }
 

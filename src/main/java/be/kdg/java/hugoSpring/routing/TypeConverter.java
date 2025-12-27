@@ -4,7 +4,6 @@ package be.kdg.java.hugoSpring.routing;
 public class TypeConverter {
     public Object convert(String value, Class<?> targetType) {
         if (value == null) {
-            // Return default values for primitive types
             if (targetType == int.class) return 0;
             if (targetType == boolean.class) return false;
             if (targetType == long.class) return 0L;
@@ -13,7 +12,7 @@ public class TypeConverter {
             if (targetType == byte.class) return (byte) 0;
             if (targetType == short.class) return (short) 0;
             if (targetType == char.class) return '\0';
-            return null; // For wrapper types and String
+            return null;
         }
         
         if (targetType == String.class) {

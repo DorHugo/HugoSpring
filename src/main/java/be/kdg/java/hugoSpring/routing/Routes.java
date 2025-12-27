@@ -116,18 +116,21 @@ public class Routes {
     }
 
     public RouteEntryMatch findRouteEntryFromPath(String path) {
+        // First check normal routes for exact match without path variables
         for (RouteEntry route : routes) {
             if (route.getPathVariables().isEmpty() && route.getFullPath().equals(path)) {
                 return new RouteEntryMatch(route, Map.of());
             }
         }
 
+        // Then check routes with path variables if any are equal
         for (RouteEntry route : routes) {
             Map<String, String> params = route.match(path);
             if (params != null) {
                 return new RouteEntryMatch(route, params);
             }
         }
+
         return null;
     }
 }

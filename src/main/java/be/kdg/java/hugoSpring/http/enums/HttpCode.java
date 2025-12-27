@@ -1,7 +1,6 @@
 package be.kdg.java.hugoSpring.http.enums;
 
 public enum HttpCode {
-
     // 1xx Informational
     CONTINUE(100, "Continue"),
     SWITCHING_PROTOCOLS(101, "Switching Protocols"),

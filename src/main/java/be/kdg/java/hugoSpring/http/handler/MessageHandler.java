@@ -9,6 +9,8 @@ import be.kdg.java.hugoSpring.http.routing.RequestRouter;
 import be.kdg.java.hugoSpring.http.routing.ResponseBuilder;
 import be.kdg.java.hugoSpring.routing.Routes;
 
+import java.util.Map;
+
 public class MessageHandler {
 
     private final RequestRouter requestRouter;
@@ -24,17 +26,19 @@ public class MessageHandler {
         this.responseFormatter = new HttpResponseFormatter();
     }
 
-    public String handleMessage(String path,String body) {
+    public String handleMessage(String path, String body, Map<String, String> headers) {
         try {
-            // 1. Route request to controller
-            HttpResponse response = requestRouter.route(path,body);
+            /*
+            Route the request to the appropriate controller
+            get the right response
+             */
+            HttpResponse response = requestRouter.route(path, body, headers);
 
-            // 2. If view needed, render it
+            // If the response contains a view, render it
             if (response.getView() != null && !response.getView().isBlank()) {
-                response = responseBuilder.buildViewResponse(response.getView(), response.getModel(),response.getStatusCode());
+                response = responseBuilder.buildViewResponse(response.getView(), response.getModel(), response.getStatusCode());
             }
 
-            // 3. Format to HTTP response string
             return responseFormatter.format(response);
 
         } catch (Exception e) {

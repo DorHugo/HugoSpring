@@ -2,55 +2,59 @@ package be.kdg.java.hugoSpring.http.request;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 
 public class HttpRequestReader {
     public HttpRequestData read(BufferedReader reader) throws IOException {
-        StringBuilder headerBuilder = new StringBuilder();
-        StringBuilder bodyBuilder = new StringBuilder();
-        String line;
-
-        // Read all header lines
-        while ((line = reader.readLine()) != null && !line.isEmpty()) {
-            headerBuilder.append(line).append('\n');
-        }
-
-        if (headerBuilder.isEmpty()) {
+        /*
+         Look at first line where you can find method, path and protocol
+         If null or empty throw exception
+         */
+        String requestLine = reader.readLine();
+        if (requestLine == null || requestLine.isEmpty()) {
             throw new IOException("Empty HTTP request");
         }
 
-        // Parse request line
-        String requestLine = headerBuilder.toString().split("\n")[0];
+        // Split the request line into method, path, and protocol
         String[] parts = requestLine.split(" ");
-
-        if (parts.length < 2) {
-            throw new IOException("Invalid HTTP request line: " + requestLine);
-        }
-
         String method = parts[0];
         String path = parts[1];
         String protocol = parts.length > 2 ? parts[2] : "HTTP/1.1";
 
-        // Read the body if there is a Content-Length header
-        int contentLength = 0;
-        for (String headerLine : headerBuilder.toString().split("\n")) {
-            if (headerLine.toLowerCase().startsWith("content-length:")) {
-                contentLength = Integer.parseInt(headerLine.split(":")[1].trim());
-                break;
+        // Loop over the next lines(headers) and put them in a map until an empty line is found
+        Map<String, String> headers = new HashMap<>();
+        String line;
+        while ((line = reader.readLine()) != null && !line.isEmpty()) {
+            String[] headerParts = line.split(":", 2);
+            if (headerParts.length == 2) {
+                headers.put(headerParts[0].trim(), headerParts[1].trim());
             }
         }
 
+        // Calculate content length if body is present
+        var contentLength = 0;
+        var contentLengthValue = headers.get("Content-Length");
+        if (contentLengthValue != null) {
+            contentLength = Integer.parseInt(contentLengthValue);
+        }
+
+        // Read the body if content length is greater than 0
+        var body = "";
         if (contentLength > 0) {
+            // make a char array of exact content length
             char[] bodyChars = new char[contentLength];
             int read = reader.read(bodyChars, 0, contentLength);
+
+            // Check if everything is read, if not body may be corrupted/incomplete
             if (read != contentLength) {
                 throw new IOException("Could not read full request body");
             }
-            bodyBuilder.append(bodyChars);
+            body = new String(bodyChars);
         }
 
-        return new HttpRequestData(method, path, protocol, headerBuilder.toString(), bodyBuilder.toString());
+        return new HttpRequestData(method, path, protocol, headers, body);
     }
-
 }
 
