@@ -1,5 +1,8 @@
 package be.kdg.java.hugoSpring.http.request;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.HashMap;
@@ -7,6 +10,8 @@ import java.util.Map;
 
 
 public class HttpRequestReader {
+    private static final Logger logger = LoggerFactory.getLogger(HttpRequestReader.class);
+
     public HttpRequestData read(BufferedReader reader) throws IOException {
         /*
          Look at first line where you can find method, path and protocol
@@ -14,6 +19,7 @@ public class HttpRequestReader {
          */
         String requestLine = reader.readLine();
         if (requestLine == null || requestLine.isEmpty()) {
+            logger.error("Request line is null or empty");
             throw new IOException("Empty HTTP request");
         }
 
@@ -22,6 +28,7 @@ public class HttpRequestReader {
         String method = parts[0];
         String path = parts[1];
         String protocol = parts.length > 2 ? parts[2] : "HTTP/1.1";
+        logger.info("Connection Accepted from path: {}",path);
 
         // Loop over the next lines(headers) and put them in a map until an empty line is found
         Map<String, String> headers = new HashMap<>();
@@ -52,6 +59,7 @@ public class HttpRequestReader {
                 throw new IOException("Could not read full request body");
             }
             body = new String(bodyChars);
+            logger.info("Request Body:[{}]",body);
         }
 
         return new HttpRequestData(method, path, protocol, headers, body);

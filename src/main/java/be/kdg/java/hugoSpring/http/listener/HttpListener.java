@@ -4,6 +4,8 @@ import be.kdg.java.hugoSpring.http.request.HttpRequestData;
 import be.kdg.java.hugoSpring.http.request.HttpRequestReader;
 import be.kdg.java.hugoSpring.http.response.HttpResponseWriter;
 import be.kdg.java.hugoSpring.http.handler.MessageHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
@@ -11,11 +13,9 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class HttpListener {
-    private static final Logger logger = Logger.getLogger(HttpListener.class.getName());
+    private static final Logger logger = LoggerFactory.getLogger(HttpListener.class);
 
     private final int port;
     private final MessageHandler handler;
@@ -31,7 +31,7 @@ public class HttpListener {
 
     public void start() throws IOException {
         var isActive = true;
-        logger.log(Level.INFO, "Starting HTTP server on port " + port);
+        logger.info("Starting HTTP Listener on port {}",port);
 
         // Open a server socket to listen for incoming connections
         try (var serverSocket = new ServerSocket(port)) {
@@ -63,7 +63,7 @@ public class HttpListener {
             responseWriter.write(dos, response);
 
         } catch (IOException e) {
-            logger.log(Level.WARNING, "Connection error: " + e.getMessage());
+            logger.error("Exception thown with following message:",e.fillInStackTrace());
         }
     }
 }

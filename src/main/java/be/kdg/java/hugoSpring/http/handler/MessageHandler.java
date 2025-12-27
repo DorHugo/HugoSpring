@@ -2,16 +2,20 @@ package be.kdg.java.hugoSpring.http.handler;
 
 import be.kdg.java.hugoSpring.http.enums.HttpCode;
 import be.kdg.java.hugoSpring.http.rendering.ViewTemplateRenderer;
+import be.kdg.java.hugoSpring.http.request.HttpRequestReader;
 import be.kdg.java.hugoSpring.http.request.UrlParser;
 import be.kdg.java.hugoSpring.http.response.HttpResponse;
 import be.kdg.java.hugoSpring.http.response.HttpResponseFormatter;
 import be.kdg.java.hugoSpring.http.routing.RequestRouter;
 import be.kdg.java.hugoSpring.http.routing.ResponseBuilder;
 import be.kdg.java.hugoSpring.routing.Routes;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Map;
 
 public class MessageHandler {
+    private static final Logger logger = LoggerFactory.getLogger(MessageHandler.class);
 
     private final RequestRouter requestRouter;
     private final ResponseBuilder responseBuilder;
@@ -37,6 +41,7 @@ public class MessageHandler {
             // If the response contains a view, render it
             if (response.getView() != null && !response.getView().isBlank()) {
                 response = responseBuilder.buildViewResponse(response.getView(), response.getModel(), response.getStatusCode());
+                logger.info("Succesfully rendered view: {}", response.getView());
             }
 
             return responseFormatter.format(response);

@@ -4,13 +4,14 @@ import be.kdg.java.hugoSpring.annotations.HugoController;
 import be.kdg.java.hugoSpring.annotations.HugoGet;
 import be.kdg.java.hugoSpring.annotations.HugoPost;
 import io.github.classgraph.ClassGraph;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Method;
 import java.util.*;
-import java.util.logging.Logger;
 
 public class Routes {
-    private static final Logger logger = Logger.getLogger(Routes.class.getName());
+    private static final Logger logger = LoggerFactory.getLogger(Routes.class);
 
     private final List<RouteEntry> routes = new ArrayList<>();
     private final Map<Class<?>, Object> singletonInstances = new HashMap<>();
@@ -50,7 +51,7 @@ public class Routes {
                 try {
                     Object instance = clazz.getDeclaredConstructor().newInstance();
                     singletonInstances.put(clazz, instance);
-                    logger.info("Created singleton instance for controller: " + clazz.getName());
+                    logger.info("Created singleton instance for controller: {}",clazz.getName());
                 } catch (Exception e) {
                     throw new IllegalStateException("Failed to instantiate controller: " + clazz.getName(), e);
                 }
@@ -82,7 +83,7 @@ public class Routes {
             Object controllerInstance = singletonInstances.get(clazz);
             var route = new RouteEntry(controllerInstance, method, fullGetPath);
             routes.add(route);
-            logger.info("Added GET route: " + route);
+            logger.info("Added GET route: {}",route);
             seenFullPaths.add(fullGetPath);
         }
     }
@@ -105,7 +106,7 @@ public class Routes {
             Object controllerInstance = singletonInstances.get(clazz);
             var route = new RouteEntry(controllerInstance, method, fullPostPath);
             routes.add(route);
-            logger.info("Added POST route: " + route);
+            logger.info("Added POST route: {}", route);
             seenFullPaths.add(fullPostPath);
         }
     }
@@ -119,6 +120,7 @@ public class Routes {
         // First check normal routes for exact match without path variables
         for (RouteEntry route : routes) {
             if (route.getPathVariables().isEmpty() && route.getFullPath().equals(path)) {
+                logger.info("Found route entry for path without parameters: {}",path);
                 return new RouteEntryMatch(route, Map.of());
             }
         }
@@ -127,6 +129,7 @@ public class Routes {
         for (RouteEntry route : routes) {
             Map<String, String> params = route.match(path);
             if (params != null) {
+                logger.info("Found route entry for path with parameters: {}",path);
                 return new RouteEntryMatch(route, params);
             }
         }
