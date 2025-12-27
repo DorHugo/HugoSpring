@@ -2,7 +2,6 @@ package be.kdg.java.hugoSpring.http.handler;
 
 import be.kdg.java.hugoSpring.http.enums.HttpCode;
 import be.kdg.java.hugoSpring.http.rendering.ViewTemplateRenderer;
-import be.kdg.java.hugoSpring.http.request.HttpRequestReader;
 import be.kdg.java.hugoSpring.http.request.UrlParser;
 import be.kdg.java.hugoSpring.http.response.HttpResponse;
 import be.kdg.java.hugoSpring.http.response.HttpResponseFormatter;

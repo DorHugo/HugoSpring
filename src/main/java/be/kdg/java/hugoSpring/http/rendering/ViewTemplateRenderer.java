@@ -1,8 +1,8 @@
 package be.kdg.java.hugoSpring.http.rendering;
 
+import be.kdg.java.hugoSpring.parser.TemplateRenderer;
 import be.kdg.java.hugoSpring.parser.generated.BasicJavaLexer;
 import be.kdg.java.hugoSpring.parser.generated.BasicJavaParser;
-import be.kdg.java.hugoSpring.parser.TemplateRenderer;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;

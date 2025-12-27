@@ -2,6 +2,7 @@ package be.kdg.java.hugoSpring.parser;
 
 import be.kdg.java.hugoSpring.parser.generated.BasicJavaBaseVisitor;
 import be.kdg.java.hugoSpring.parser.generated.BasicJavaParser;
+
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 

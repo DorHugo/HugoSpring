@@ -58,7 +58,6 @@ public class RequestRouter {
         }
 
         // Uncode Path params to remove %20 with space, etc.
-        logger.info("Decoding path parameters: {}", match.pathParams());
         Map<String, String> pathParams = urlParser.decodeMap(match.pathParams());
 
         // Execute the matched route's method
