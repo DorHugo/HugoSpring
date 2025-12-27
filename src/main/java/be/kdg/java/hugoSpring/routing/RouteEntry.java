@@ -53,7 +53,7 @@ public class RouteEntry {
             return result instanceof HttpResponse ? (HttpResponse) result : null;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            e.fillInStackTrace();
             return null;
         }
     }

@@ -12,7 +12,6 @@ import be.kdg.java.hugoSpring.routing.Routes;
 public class MessageHandler {
 
     private final RequestRouter requestRouter;
-    private final ViewTemplateRenderer templateRenderer;
     private final ResponseBuilder responseBuilder;
     private final HttpResponseFormatter responseFormatter;
 
@@ -21,8 +20,7 @@ public class MessageHandler {
         Routes routes = new Routes();
 
         this.requestRouter = new RequestRouter(routes, urlParser);
-        this.templateRenderer = new ViewTemplateRenderer();
-        this.responseBuilder = new ResponseBuilder(templateRenderer);
+        this.responseBuilder = new ResponseBuilder(new ViewTemplateRenderer());
         this.responseFormatter = new HttpResponseFormatter();
     }
 

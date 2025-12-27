@@ -19,7 +19,7 @@ public class MethodInvoker {
             }
             return null;
         } catch (Exception e) {
-            e.printStackTrace();
+            e.fillInStackTrace();
             return null;
         }
     }

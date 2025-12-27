@@ -29,7 +29,7 @@ public class Routes {
             var controllers = scanResult
                     .getClassesWithAnnotation(HugoController.class.getName());
 
-            // Controleer dat base paths uniek zijn
+            // control basepath are unique
             for (var classInfo : controllers) {
                 Class<?> clazz = classInfo.loadClass();
 
@@ -74,16 +74,16 @@ public class Routes {
 
         for (var method : methods) {
             HugoGet annotation = method.getAnnotation(HugoGet.class);
-            String fullPath = basePath + normalizePath(annotation.value());
+            String fullGetPath = basePath + normalizePath(annotation.value());
 
-            if (seenFullPaths.contains(fullPath))
-                throw new IllegalStateException("Duplicate route found: " + fullPath + " in class " + clazz.getName());
+            if (seenFullPaths.contains(fullGetPath))
+                throw new IllegalStateException("Duplicate route found: " + fullGetPath + " in class " + clazz.getName());
 
             Object controllerInstance = singletonInstances.get(clazz);
-            var route = new RouteEntry(controllerInstance, method, fullPath);
+            var route = new RouteEntry(controllerInstance, method, fullGetPath);
             routes.add(route);
             logger.info("Added GET route: " + route);
-            seenFullPaths.add(fullPath);
+            seenFullPaths.add(fullGetPath);
         }
     }
 
@@ -97,16 +97,16 @@ public class Routes {
 
         for (var method : methods) {
             HugoPost annotation = method.getAnnotation(HugoPost.class);
-            String fullPath = basePath + normalizePath(annotation.value());
+            String fullPostPath = basePath + normalizePath(annotation.value());
 
-            if (seenFullPaths.contains(fullPath))
-                throw new IllegalStateException("Duplicate route found: " + fullPath + " in class " + clazz.getName());
+            if (seenFullPaths.contains(fullPostPath))
+                throw new IllegalStateException("Duplicate route found: " + fullPostPath + " in class " + clazz.getName());
 
             Object controllerInstance = singletonInstances.get(clazz);
-            var route = new RouteEntry(controllerInstance, method, fullPath);
+            var route = new RouteEntry(controllerInstance, method, fullPostPath);
             routes.add(route);
             logger.info("Added POST route: " + route);
-            seenFullPaths.add(fullPath);
+            seenFullPaths.add(fullPostPath);
         }
     }
 
@@ -114,11 +114,6 @@ public class Routes {
         if (path == null || path.isBlank()) return "/";
         return path.startsWith("/") ? path : "/" + path;
     }
-
-    public List<RouteEntry> getRoutes() {
-        return Collections.unmodifiableList(routes);
-    }
-
 
     public RouteEntryMatch findRouteEntryFromPath(String path) {
         for (RouteEntry route : routes) {
