@@ -22,9 +22,9 @@ public class HttpListener {
     private final HttpRequestReader requestReader;
     private final HttpResponseWriter responseWriter;
 
-    public HttpListener(int port, MessageHandler handler) {
+    public HttpListener(int port) {
         this.port = port;
-        this.handler = handler;
+        this.handler = new MessageHandler();
         this.requestReader = new HttpRequestReader();
         this.responseWriter = new HttpResponseWriter();
     }

@@ -32,7 +32,7 @@ public class RequestRouter {
         RouteEntryMatch match = routes.findRouteEntryFromPath(requestPath);
         if (match == null) {
             return createErrorResponse(HttpCode.NOT_FOUND, 
-                "Route not found: " + requestPath);
+                "Route not found: " + requestPath,"NotFound");
         }
 
         // Execute controller method
@@ -43,17 +43,17 @@ public class RequestRouter {
         
         if (response == null) {
             return createErrorResponse(HttpCode.INTERNAL_SERVER_ERROR,
-                "Controller returned null");
+                "Controller returned null","ControllerNull");
         }
 
         return response;
     }
 
-    private HttpResponse createErrorResponse(HttpCode statusCode, String message) {
+    private HttpResponse createErrorResponse(HttpCode statusCode, String message,String view) {
         return HttpResponse.builder()
                 .statusCode(statusCode)
                 .body(message)
-                .header("Content-Type", "text/plain");
+                .view(view);
     }
 }
 

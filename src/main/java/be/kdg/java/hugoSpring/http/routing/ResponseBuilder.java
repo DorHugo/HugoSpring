@@ -12,11 +12,11 @@ public class ResponseBuilder {
         this.templateRenderer = templateRenderer;
     }
 
-    public HttpResponse buildViewResponse(String viewName, Object model) throws Exception {
+    public HttpResponse buildViewResponse(String viewName, Object model, HttpCode statusCode) throws Exception {
         String renderedHtml = templateRenderer.render(viewName, model);
         
         return HttpResponse.builder()
-                .statusCode(HttpCode.OK)
+                .statusCode(statusCode)
                 .body(renderedHtml)
                 .header("Content-Type", "text/html");
     }
@@ -25,13 +25,6 @@ public class ResponseBuilder {
         return HttpResponse.builder()
                 .statusCode(statusCode)
                 .body(message)
-                .header("Content-Type", "text/plain");
-    }
-
-    public HttpResponse buildEmptyResponse() {
-        return HttpResponse.builder()
-                .statusCode(HttpCode.OK)
-                .body("")
                 .header("Content-Type", "text/plain");
     }
 }

@@ -33,7 +33,7 @@ public class MessageHandler {
 
             // 2. If view needed, render it
             if (response.getView() != null && !response.getView().isBlank()) {
-                response = responseBuilder.buildViewResponse(response.getView(), response.getModel());
+                response = responseBuilder.buildViewResponse(response.getView(), response.getModel(),response.getStatusCode());
             }
 
             // 3. Format to HTTP response string
@@ -41,9 +41,8 @@ public class MessageHandler {
 
         } catch (Exception e) {
             HttpResponse errorResponse = responseBuilder.buildErrorResponse(
-                HttpCode.INTERNAL_SERVER_ERROR,
-                "Request processing failed: " + e.getMessage()
-            );
+                    HttpCode.INTERNAL_SERVER_ERROR,
+                    "Request processing failed: " + e.getMessage());
             return responseFormatter.format(errorResponse);
         }
     }
