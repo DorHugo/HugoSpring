@@ -23,8 +23,7 @@ public class TypeConverter {
             case Class<?> c when c == float.class || c == Float.class -> Float.parseFloat(value);
             case Class<?> c when c == byte.class -> Byte.parseByte(value);
             case Class<?> c when c == short.class || c == Short.class -> Short.parseShort(value);
-            case Class<?> c when c == char.class || c == Character.class ->
-                value.length() > 0 ? value.charAt(0) : '\0';
+            case Class<?> c when c == char.class || c == Character.class -> !value.isEmpty() ? value.charAt(0) : '\0';
             default -> {
                 logger.warn("No converter found for type {}, returning value as string", targetType.getSimpleName());
                 yield value;

@@ -1,42 +1,32 @@
 # HugoSpring Web Framework
 
-**Author:** [INSERT_AUTHOR_NAME]
-
-**Version:** [INSERT_VERSION_NUMBER]
-
-**Java Version:** 25+
-
-**Status:** [INSERT_PROJECT_STATUS]
+**Name:** Hugo Dor
 
 ---
+### Build from Source
 
-## Table of Contents
+```bash
+# Build
+./gradlew clean build
 
-1. [Introduction](#introduction)
-2. [Features](#features)
-3. [Architecture](#architecture)
-4. [Quick Start](#quick-start)
-5. [API Reference](#api-reference)
-6. [Template Syntax](#template-syntax)
-7. [Build & Deployment](#build--deployment)
-8. [Contributing](#contributing)
-9. [License](#license)
+# Publish to local Maven
+./gradlew publishToMavenLocal
+```
 
----
+### Using HugoSpring as Dependency
 
-## Introduction
+Add to your `build.gradle`:
 
-HugoSpring is a lightweight, annotation-driven web framework for the JVM, inspired by Spring Web MVC. It provides:
+```gradle
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
 
-- **Automatic Component Discovery** via classpath scanning with ClassGraph
-- **HTTP Routing** with support for path and query parameters
-- **Server-Side Template Rendering** using ANTLR-based custom syntax
-- **Efficient I/O Handling** leveraging Java 25 Virtual Threads
-- **Type-Safe Parameter Binding** with automatic type conversion
-
-[INSERT_ADDITIONAL_INTRODUCTION_TEXT]
-
----
+dependencies {
+    implementation("be.kdg.java:hugo-spring-framework:[INSERT_VERSION]")
+}
+```
 
 ## Features
 
@@ -158,7 +148,7 @@ be.kdg.java.hugoSpring/
 ### Step 1: Prerequisites
 
 - Java 25 or higher
-- Gradle 8.0+
+- Gradle 9.0+
 
 ### Step 2: Create Application Class
 
@@ -179,12 +169,6 @@ public class MyApplication {
 ### Step 3: Create Controller
 
 ```java
-package com.example.controller;
-
-import be.kdg.java.hugoSpring.annotations.*;
-import be.kdg.java.hugoSpring.http.response.HttpResponse;
-import be.kdg.java.hugoSpring.http.enums.HttpCode;
-
 @HugoController("/api")
 public class ApiController {
     
@@ -206,15 +190,6 @@ public class ApiController {
 }
 ```
 
-### Step 4: Run Application
-
-```bash
-./gradlew run
-# Server starts on http://localhost:8080
-```
-
----
-
 ## API Reference
 
 ### HttpResponse Builder
@@ -226,8 +201,7 @@ HttpResponse response = HttpResponse.builder()
         .view("viewName")                   // Optional
         .model(dataObject)                  // Optional (with view)
         .header("X-Custom", "value")        // Optional
-        .protocolVersion("HTTP/1.1")        // Optional
-        .build();
+        .protocolVersion("HTTP/1.1");
 ```
 
 ### Controller Method Signatures
@@ -295,7 +269,7 @@ HugoSpring uses an ANTLR-based template syntax for server-side rendering.
 #### Example 1: Simple Property Rendering
 
 ```html
-<h1>@model.title</h1>
+<h1>@model.getTitle</h1>
 <p>@model.description</p>
 ```
 
@@ -321,118 +295,4 @@ HugoSpring uses an ANTLR-based template syntax for server-side rendering.
 }
 </ul>
 ```
-
-### EBNF Grammar
-
-[INSERT_GRAMMAR_DEFINITION_IF_NEEDED]
-
----
-
-## Build & Deployment
-
-### Build from Source
-
-```bash
-# Clone repository
-git clone [INSERT_REPOSITORY_URL]
-cd hugo.dor
-
-# Build
-./gradlew clean build
-
-# Publish to local Maven
-./gradlew publishToMavenLocal
-```
-
-### Using HugoSpring as Dependency
-
-Add to your `build.gradle`:
-
-```gradle
-repositories {
-    mavenLocal()
-    mavenCentral()
-}
-
-dependencies {
-    implementation("be.kdg.java:hugo-spring-framework:[INSERT_VERSION]")
-}
-```
-
-### Deploy Application
-
-```bash
-# Build JAR
-./gradlew clean build
-
-# Run
-java --enable-preview -jar app.jar
-
-# Or with custom port
-java --enable-preview -Dport=9090 -jar app.jar
-```
-
-### Docker Deployment
-
-[INSERT_DOCKERFILE_EXAMPLE_IF_APPLICABLE]
-
----
-
-## Configuration
-
-### Logging Configuration
-
-HugoSpring uses SLF4J with Logback. Configure logging in `src/main/resources/logback.xml`:
-
-[INSERT_LOGBACK_CONFIGURATION_DETAILS]
-
-### Application Properties
-
-[INSERT_CONFIGURATION_OPTIONS]
-
----
-
-## Advanced Features
-
-### Java 25 Virtual Threads
-
-HugoSpring leverages Java 25's virtual threads for efficient I/O handling:
-
-```java
-// HttpListener automatically uses virtual thread pool
-// Each request is handled by a lightweight virtual thread
-// Enable with: java --enable-preview -jar app.jar
-```
-
-### Custom Type Converters
-
-[INSERT_CUSTOM_TYPE_CONVERTER_INSTRUCTIONS_IF_APPLICABLE]
-
-### Error Handling
-
-[INSERT_ERROR_HANDLING_GUIDE]
-
----
-
-## Contributing
-
-[INSERT_CONTRIBUTION_GUIDELINES]
-
----
-
-## License
-
-[INSERT_LICENSE_INFORMATION]
-
----
-
-## Support
-
-- **Documentation:** [INSERT_DOCS_URL]
-- **Issue Tracker:** [INSERT_ISSUE_TRACKER_URL]
-- **Contact:** [INSERT_CONTACT_EMAIL]
-
----
-
-**Last Updated:** [INSERT_DATE]
 

@@ -1,5 +1,6 @@
 package be.kdg.java.hugoSpring.http.request;
 
+import be.kdg.java.hugoSpring.http.enums.HeaderType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -47,13 +48,12 @@ public class HttpRequestReader {
 
         // Calculate content length if body is present
         var contentLength = 0;
-        var contentLengthValue = headers.get("Content-Length");
+        var contentLengthValue = headers.get(HeaderType.CONTENT_LENGTH.getValue());
         if (contentLengthValue != null) {
             try {
                 contentLength = Integer.parseInt(contentLengthValue);
             } catch (NumberFormatException e) {
                 logger.warn("Invalid Content-Length value: {}", contentLengthValue);
-                contentLength = 0;
             }
         }
 
