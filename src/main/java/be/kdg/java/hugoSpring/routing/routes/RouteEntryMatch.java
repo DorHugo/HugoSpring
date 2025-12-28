@@ -1,4 +1,4 @@
-package be.kdg.java.hugoSpring.routing;
+package be.kdg.java.hugoSpring.routing.routes;
 
 import java.util.Map;
 

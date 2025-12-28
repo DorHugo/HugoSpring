@@ -7,7 +7,7 @@ import be.kdg.java.hugoSpring.http.response.HttpResponse;
 import be.kdg.java.hugoSpring.http.response.HttpResponseFormatter;
 import be.kdg.java.hugoSpring.http.routing.RequestRouter;
 import be.kdg.java.hugoSpring.http.routing.ResponseBuilder;
-import be.kdg.java.hugoSpring.routing.Routes;
+import be.kdg.java.hugoSpring.routing.routes.Routes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -40,12 +40,13 @@ public class MessageHandler {
             // If the response contains a view, render it
             if (response.getView() != null && !response.getView().isBlank()) {
                 response = responseBuilder.buildViewResponse(response.getView(), response.getModel(), response.getStatusCode());
-                logger.info("Succesfully rendered view: {}", response.getView());
+                logger.info("Successfully rendered view: {}", response.getView());
             }
 
             return responseFormatter.format(response);
 
         } catch (Exception e) {
+            logger.error("Error processing request: {}", e.getMessage());
             HttpResponse errorResponse = responseBuilder.buildErrorResponse(
                     HttpCode.INTERNAL_SERVER_ERROR,
                     "Request processing failed: " + e.getMessage());

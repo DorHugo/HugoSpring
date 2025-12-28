@@ -3,11 +3,13 @@ package be.kdg.java.hugoSpring.parser;
 import be.kdg.java.hugoSpring.parser.generated.BasicJavaBaseVisitor;
 import be.kdg.java.hugoSpring.parser.generated.BasicJavaParser;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
 
 public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
     private final Object model;
+    private final Map<String, Object> localVariables = new HashMap<>();
 
     public TemplateRenderer(Object model) {
         this.model = model;
@@ -15,9 +17,11 @@ public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
 
     @Override
     public String visitTemplate(BasicJavaParser.TemplateContext ctx) {
+        if (ctx.children == null) return "";
+
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < ctx.getChildCount(); i++) {
-            String result = visit(ctx.getChild(i));
+        for (var child : ctx.children) {
+            String result = visit(child);
             if (result != null) sb.append(result);
         }
         return sb.toString();
@@ -25,34 +29,32 @@ public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
 
     @Override
     public String visitModelProperty(BasicJavaParser.ModelPropertyContext ctx) {
-        // FIX: Check welke van de twee tokens aanwezig is
-        String prefix = (ctx.MODEL_KW() != null)
-                ? ctx.MODEL_KW().getText()
-                : ctx.VAR_REF().getText();
-
+        String prefix = (ctx.MODEL() != null) ? ctx.MODEL().getText() : ctx.VAR_REF().getText();
         String propertyName = ctx.ID().getText();
-        Object value = resolveProperty(model, propertyName);
 
-        return value != null ? String.valueOf(value) : "";
+        Object target = localVariables.getOrDefault(prefix.replace("@", ""), model);
+
+        if ("@model".equals(prefix)) target = this.model;
+
+        return Optional.ofNullable(resolveProperty(target, propertyName))
+                .map(String::valueOf)
+                .orElse("");
     }
 
     @Override
     public String visitModelBase(BasicJavaParser.ModelBaseContext ctx) {
-        String prefix = (ctx.MODEL_KW() != null)
-                ? ctx.MODEL_KW().getText()
-                : ctx.VAR_REF().getText();
+        String prefix = (ctx.MODEL() != null) ? ctx.MODEL().getText() : ctx.VAR_REF().getText();
+        Object target = localVariables.getOrDefault(prefix.replace("@", ""), model);
 
-        return model != null ? String.valueOf(model) : "";
+        return target != null ? String.valueOf(target) : "";
     }
 
     @Override
     public String visitIfStatement(BasicJavaParser.IfStatementContext ctx) {
         String conditionResult = visit(ctx.expr());
-        boolean isTrue = "true".equalsIgnoreCase(conditionResult);
-
-        if (isTrue) {
+        if (Boolean.parseBoolean(conditionResult) || "true".equalsIgnoreCase(conditionResult)) {
             return visit(ctx.template(0));
-        } else if (ctx.ELSE_KW() != null) {
+        } else if (ctx.ELSE() != null) {
             return visit(ctx.template(1));
         }
         return "";
@@ -63,47 +65,23 @@ public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
         String iteratorName = ctx.ID().getText();
         Object collection = visitForCollection(ctx.expr());
 
-        if (!(collection instanceof Iterable<?>)) return "";
+        if (!(collection instanceof Iterable<?> iterable)) return "";
 
         StringBuilder sb = new StringBuilder();
-        for (Object item : (Iterable<?>) collection) {
-            TemplateRenderer subRenderer = new TemplateRenderer(item) {
-                @Override
-                public String visitModelProperty(BasicJavaParser.ModelPropertyContext subCtx) {
-                    String prefix = (subCtx.MODEL_KW() != null)
-                            ? subCtx.MODEL_KW().getText()
-                            : subCtx.VAR_REF().getText();
-
-                    // Als de prefix overeenkomt met de loop-variabele (bijv. @user)
-                    if (prefix.equals("@" + iteratorName)) {
-                        Object val = resolveProperty(item, subCtx.ID().getText());
-                        return val != null ? String.valueOf(val) : "";
-                    }
-                    // Anders gebruik de normale model-zoektocht
-                    return super.visitModelProperty(subCtx);
-                }
-
-                @Override
-                public String visitModelBase(BasicJavaParser.ModelBaseContext subCtx) {
-                    String prefix = (subCtx.MODEL_KW() != null)
-                            ? subCtx.MODEL_KW().getText()
-                            : subCtx.VAR_REF().getText();
-
-                    if (prefix.equals("@" + iteratorName)) return String.valueOf(item);
-                    return super.visitModelBase(subCtx);
-                }
-            };
-            sb.append(subRenderer.visit(ctx.template()));
+        for (Object item : iterable) {
+            localVariables.put(iteratorName, item);
+            sb.append(visit(ctx.template()));
+            localVariables.remove(iteratorName);
         }
         return sb.toString();
     }
 
     private Object visitForCollection(BasicJavaParser.ExprContext expr) {
-        if (expr instanceof BasicJavaParser.ModelBaseContext) return this.model;
-        if (expr instanceof BasicJavaParser.ModelPropertyContext) {
-            return resolveProperty(this.model, ((BasicJavaParser.ModelPropertyContext) expr).ID().getText());
-        }
-        return null;
+        return switch (expr) {
+            case BasicJavaParser.ModelBaseContext _ -> this.model;
+            case BasicJavaParser.ModelPropertyContext mpc -> resolveProperty(this.model, mpc.ID().getText());
+            case null, default -> null;
+        };
     }
 
     @Override
@@ -113,26 +91,21 @@ public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
 
     private Object resolveProperty(Object obj, String memberName) {
         if (obj == null) return null;
+
         Class<?> clazz = obj.getClass();
+        String capitalized = memberName.substring(0, 1).toUpperCase() + memberName.substring(1);
 
-        String[] lookupNames = {
-                memberName,
-                "get" + memberName.substring(0, 1).toUpperCase() + memberName.substring(1),
-                "is" + memberName.substring(0, 1).toUpperCase() + memberName.substring(1)
-        };
-
-        for (String name : lookupNames) {
+        for (String name : new String[]{"get" + capitalized, "is" + capitalized, memberName}) {
             try {
-                Method method = clazz.getMethod(name);
-                return method.invoke(obj);
-            } catch (Exception ignored) {}
-        }
+                return clazz.getMethod(name).invoke(obj);
+            } catch (Exception _) {
+            }
 
-        try {
-            Field field = clazz.getField(memberName);
-            return field.get(obj);
-        } catch (Exception e) {
-            return null;
+            try {
+                return clazz.getField(memberName).get(obj);
+            } catch (Exception _) {
+            }
         }
+        return null;
     }
 }

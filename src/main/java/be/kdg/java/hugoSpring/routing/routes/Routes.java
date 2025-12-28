@@ -1,4 +1,4 @@
-package be.kdg.java.hugoSpring.routing;
+package be.kdg.java.hugoSpring.routing.routes;
 
 import be.kdg.java.hugoSpring.annotations.HugoController;
 import be.kdg.java.hugoSpring.annotations.HugoGet;

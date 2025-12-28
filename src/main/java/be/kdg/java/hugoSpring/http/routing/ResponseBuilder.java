@@ -1,11 +1,11 @@
 package be.kdg.java.hugoSpring.http.routing;
 
-import be.kdg.java.hugoSpring.http.response.HttpResponse;
-import be.kdg.java.hugoSpring.http.rendering.ViewTemplateRenderer;
 import be.kdg.java.hugoSpring.http.enums.HttpCode;
+import be.kdg.java.hugoSpring.http.rendering.ViewTemplateRenderer;
+import be.kdg.java.hugoSpring.http.response.HttpResponse;
 
 public class ResponseBuilder {
-    
+
     private final ViewTemplateRenderer templateRenderer;
 
     public ResponseBuilder(ViewTemplateRenderer templateRenderer) {

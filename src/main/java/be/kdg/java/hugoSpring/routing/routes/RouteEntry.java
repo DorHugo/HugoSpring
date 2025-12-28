@@ -1,8 +1,12 @@
-package be.kdg.java.hugoSpring.routing;
+package be.kdg.java.hugoSpring.routing.routes;
 
 import be.kdg.java.hugoSpring.http.response.HttpResponse;
+import be.kdg.java.hugoSpring.routing.MethodInvoker;
+import be.kdg.java.hugoSpring.routing.ParameterResolver;
+import be.kdg.java.hugoSpring.routing.PathMatcher;
 
 import java.lang.reflect.Method;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -62,10 +66,6 @@ public class RouteEntry {
             return null;
         }
     }
-    public Method getMethod() {
-        return method;
-    }
-
     public String getFullPath() {
         return fullPath;
     }
@@ -82,5 +82,9 @@ public class RouteEntry {
                 ", fullPath='" + fullPath + '\'' +
                 ", pathVariables=" + pathVariables +
                 '}';
+    }
+
+    public Method getMethod() {
+        return method;
     }
 }

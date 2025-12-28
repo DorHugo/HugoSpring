@@ -56,6 +56,7 @@ public class HttpRequestReader {
 
             // Check if everything is read, if not body may be corrupted/incomplete
             if (read != contentLength) {
+                logger.error("Could not read full request body");
                 throw new IOException("Could not read full request body");
             }
             body = new String(bodyChars);

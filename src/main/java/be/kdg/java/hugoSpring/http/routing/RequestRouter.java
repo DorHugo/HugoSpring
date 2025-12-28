@@ -5,8 +5,8 @@ import be.kdg.java.hugoSpring.http.enums.HttpCode;
 import be.kdg.java.hugoSpring.http.request.BodyParser;
 import be.kdg.java.hugoSpring.http.request.UrlParser;
 import be.kdg.java.hugoSpring.http.response.HttpResponse;
-import be.kdg.java.hugoSpring.routing.RouteEntryMatch;
-import be.kdg.java.hugoSpring.routing.Routes;
+import be.kdg.java.hugoSpring.routing.routes.RouteEntryMatch;
+import be.kdg.java.hugoSpring.routing.routes.Routes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,7 +34,7 @@ public class RequestRouter {
 
         // If no route found, return 404 response
         if (match == null) {
-            logger.info("No matching found for route: {}",requestPath);
+            logger.error("No matching found for route: {}",requestPath);
             return createErrorResponse(HttpCode.NOT_FOUND,
                     "Route not found: " + requestPath,"NotFound");
         }
@@ -52,7 +52,7 @@ public class RequestRouter {
             if (contentType == ContentType.APPLICATION_FORM_URLENCODED) {
                 logger.info("Parsing body as form data");
                 bodyParams = BodyParser.parseFormData(body);
-                logger.info("Parsed body parameters: {}", bodyParams);
+                logger.info("Parsed body parameters: [{}] ", bodyParams);
             }
             //Could support more content types here (e.g., JSON) in the future
         }
@@ -61,19 +61,18 @@ public class RequestRouter {
         Map<String, String> pathParams = urlParser.decodeMap(match.pathParams());
 
         // Execute the matched route's method
-        logger.info("Executing controller method for route: {}", requestPath);
+        logger.info("Executing controller method: {}", match.route().getMethod().getName());
         HttpResponse response = match.route().executeMethod(pathParams, queryParams,bodyParams);
 
         // If the controller method returned null, return 500 response
         if (response == null) {
-            logger.error("Controller returned NULL for route: {}", requestPath);
-
+            logger.error("Controller returned NULL: {}", match.route().getMethod().getName());
             return createErrorResponse(HttpCode.INTERNAL_SERVER_ERROR,
                 "Controller returned null","ControllerNull");
         }
 
-        logger.info("Successfully executed controller method for route: {}", requestPath);
-        logger.info("Successfully executed controller with status code: {}", response.getStatusCode().getCode());
+        logger.info("Successfully executed controller method: {}", match.route().getMethod().getName());
+        logger.info("Successfully executed controller with status code: {} {}", response.getStatusCode().getCode(), response.getStatusCode().getMessage());
         return response;
     }
 

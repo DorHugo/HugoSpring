@@ -3,27 +3,27 @@ grammar BasicJava;
 template : (expr | ifStatement | forStatement | text)* ;
 
 expr
-    : (MODEL_KW | VAR_REF) DOT ID  #ModelProperty
-    | (MODEL_KW | VAR_REF)         #ModelBase
+    : (MODEL | VAR_REF) DOT ID  #ModelProperty
+    | (MODEL | VAR_REF)         #ModelBase
     ;
 
 ifStatement
-    : IF_KW WS? LPAREN WS? expr WS? RPAREN WS? LBRACE template RBRACE (WS? ELSE_KW WS? LBRACE template RBRACE)?
+    : IF WS? LPAREN WS? expr WS? RPAREN WS? LBRACE template RBRACE (WS? ELSE WS? LBRACE template RBRACE)?
     ;
 
 forStatement
-    : FOR_KW WS? LPAREN WS? ID WS+ IN_KW WS+ expr WS? RPAREN WS? LBRACE template RBRACE
+    : FOR WS? LPAREN WS? ID WS+ IN WS+ expr WS? RPAREN WS? LBRACE template RBRACE
     ;
 
 text
     : (ID | WS | OTHER | DOT | LPAREN | RPAREN | LBRACE | RBRACE)+
     ;
 
-MODEL_KW : '@model' ;
-IF_KW    : '@if' ;
-FOR_KW   : '@for' ;
-IN_KW    : 'in' ;
-ELSE_KW : '@else' ;
+MODEL : '@model' ;
+IF    : '@if' ;
+FOR   : '@for' ;
+IN    : 'in' ;
+ELSE : '@else' ;
 
 VAR_REF : '@' [a-zA-Z_][a-zA-Z0-9_]* ;
 
