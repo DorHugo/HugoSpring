@@ -1,4 +1,4 @@
-grammar BasicJava;
+grammar HugoSpringTemplate;
 
 template : (expr | ifStatement | forStatement | text)* ;
 
