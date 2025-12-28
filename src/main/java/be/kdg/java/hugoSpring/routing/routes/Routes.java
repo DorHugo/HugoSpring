@@ -83,7 +83,7 @@ public class Routes {
             Object controllerInstance = singletonInstances.get(clazz);
             var route = new RouteEntry(controllerInstance, method, fullGetPath);
             routes.add(route);
-            logger.info("Added GET route: {}",route);
+            logger.info("Added GET route: {}", route);
             seenFullPaths.add(fullGetPath);
         }
     }

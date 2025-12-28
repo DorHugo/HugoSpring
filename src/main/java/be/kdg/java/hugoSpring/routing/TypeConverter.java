@@ -1,45 +1,49 @@
 package be.kdg.java.hugoSpring.routing;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class TypeConverter {
+    private static final Logger logger = LoggerFactory.getLogger(TypeConverter.class);
+
     public Object convert(String value, Class<?> targetType) {
         if (value == null) {
-            if (targetType == int.class) return 0;
-            if (targetType == boolean.class) return false;
-            if (targetType == long.class) return 0L;
-            if (targetType == double.class) return 0.0;
-            if (targetType == float.class) return 0.0f;
-            if (targetType == byte.class) return (byte) 0;
-            if (targetType == short.class) return (short) 0;
-            if (targetType == char.class) return '\0';
-            return null;
+            logger.debug("Converting null value to primitive default for type {}", targetType.getSimpleName());
+            return getDefaultForType(targetType);
         }
         
-        if (targetType == String.class) {
-            return value;
-        }
-        
-        if (targetType == int.class || targetType == Integer.class) {
-            return Integer.parseInt(value);
-        }
-        
-        if (targetType == boolean.class || targetType == Boolean.class) {
-            return Boolean.parseBoolean(value);
-        }
-        
-        if (targetType == long.class || targetType == Long.class) {
-            return Long.parseLong(value);
-        }
-        
-        if (targetType == double.class || targetType == Double.class) {
-            return Double.parseDouble(value);
-        }
-        
-        if (targetType == float.class || targetType == Float.class) {
-            return Float.parseFloat(value);
-        }
-        
-        return value;
+        logger.debug("Converting value '{}' to type {}", value, targetType.getSimpleName());
+
+        return switch (targetType) {
+            case Class<?> c when c == String.class -> value;
+            case Class<?> c when c == int.class || c == Integer.class -> Integer.parseInt(value);
+            case Class<?> c when c == boolean.class || c == Boolean.class -> Boolean.parseBoolean(value);
+            case Class<?> c when c == long.class || c == Long.class -> Long.parseLong(value);
+            case Class<?> c when c == double.class || c == Double.class -> Double.parseDouble(value);
+            case Class<?> c when c == float.class || c == Float.class -> Float.parseFloat(value);
+            case Class<?> c when c == byte.class -> Byte.parseByte(value);
+            case Class<?> c when c == short.class || c == Short.class -> Short.parseShort(value);
+            case Class<?> c when c == char.class || c == Character.class ->
+                value.length() > 0 ? value.charAt(0) : '\0';
+            default -> {
+                logger.warn("No converter found for type {}, returning value as string", targetType.getSimpleName());
+                yield value;
+            }
+        };
+    }
+
+    private Object getDefaultForType(Class<?> type) {
+        return switch (type) {
+            case Class<?> c when c == int.class -> 0;
+            case Class<?> c when c == boolean.class -> false;
+            case Class<?> c when c == long.class -> 0L;
+            case Class<?> c when c == double.class -> 0.0;
+            case Class<?> c when c == float.class -> 0.0f;
+            case Class<?> c when c == byte.class -> (byte) 0;
+            case Class<?> c when c == short.class -> (short) 0;
+            case Class<?> c when c == char.class -> '\0';
+            default -> null;
+        };
     }
 }
 

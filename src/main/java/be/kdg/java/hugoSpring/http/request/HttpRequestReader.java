@@ -25,10 +25,15 @@ public class HttpRequestReader {
 
         // Split the request line into method, path, and protocol
         String[] parts = requestLine.split(" ");
+        if (parts.length < 2) {
+            logger.error("Invalid request line format: {}", requestLine);
+            throw new IOException("Invalid HTTP request format");
+        }
+
         String method = parts[0];
         String path = parts[1];
         String protocol = parts.length > 2 ? parts[2] : "HTTP/1.1";
-        logger.info("Connection Accepted from path: {}",path);
+        logger.debug("Received {} request for path: {}", method, path);
 
         // Loop over the next lines(headers) and put them in a map until an empty line is found
         Map<String, String> headers = new HashMap<>();
@@ -44,7 +49,12 @@ public class HttpRequestReader {
         var contentLength = 0;
         var contentLengthValue = headers.get("Content-Length");
         if (contentLengthValue != null) {
-            contentLength = Integer.parseInt(contentLengthValue);
+            try {
+                contentLength = Integer.parseInt(contentLengthValue);
+            } catch (NumberFormatException e) {
+                logger.warn("Invalid Content-Length value: {}", contentLengthValue);
+                contentLength = 0;
+            }
         }
 
         // Read the body if content length is greater than 0
@@ -56,11 +66,11 @@ public class HttpRequestReader {
 
             // Check if everything is read, if not body may be corrupted/incomplete
             if (read != contentLength) {
-                logger.error("Could not read full request body");
+                logger.error("Could not read full request body. Expected {} bytes, got {} bytes", contentLength, read);
                 throw new IOException("Could not read full request body");
             }
             body = new String(bodyChars);
-            logger.info("Request Body:[{}]",body);
+            logger.debug("Request body size: {} bytes", body.length());
         }
 
         return new HttpRequestData(method, path, protocol, headers, body);
