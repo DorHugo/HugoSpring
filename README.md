@@ -1,43 +1,48 @@
 # HugoSpring Web Framework
 
-**Auteur:** Hugo Dor
-**Versie:** 1.0-SNAPSHOT
+**Author:** Hugo Dor
+
+**Version:** 1.0-SNAPSHOT
 
 ---
 
-## Inleiding
+## Introduction
 
-HugoSpring is een eenvoudige, op Spring Web MVC geïnspireerde server-side web framework voor de JVM. Het framework implementeert:
-- Component scanning en automatic controller discovery
-- HTTP routing met path en query parameters
-- Server-side template rendering met een custom syntax (gebaseerd op ANTLR)
-- Ondersteuning voor if/for control structures in views
+HugoSpring is a simple server-side web framework for the JVM, inspired by Spring Web MVC. The framework implements:
 
----
-
-## Framework Overzicht
-
-### Ondersteunde Features
-- **MVC Pattern** - Controllers, Views, Models
-- **HTTP Verbs** - GET en POST
-- **Path Parameters** - `@HugoPathParam` voor dynamic routes
-- **Query Parameters** - `@HugoQuery` voor query strings
-- **Form Data** - POST form submissions met `application/x-www-form-urlencoded`
-- **Template Engine** - ANTLR-based parser met:
-  - Model property rendering (`@model.propertyName`)
-  - Conditional blocks (`@if(...) { ... } @else { ... }`)
-  - Iteration (`@for(item in collection) { ... }`)
+* Component scanning and automatic controller discovery
+* HTTP routing with path and query parameters
+* Server-side template rendering with a custom syntax (based on ANTLR)
+* Support for if/for control structures in views
 
 ---
 
-## Architectuur Overzicht
+## Framework Overview
 
-### Pakketstructuur
+### Supported Features
+
+* **MVC Pattern** - Controllers, Views, Models
+* **HTTP Verbs** - GET and POST
+* **Path Parameters** - `@HugoPathParam` for dynamic routes
+* **Query Parameters** - `@HugoQuery` for query strings
+* **Form Data** - POST form submissions with `application/x-www-form-urlencoded`
+* **Template Engine** - ANTLR-based parser with:
+* Model property rendering (`@model.propertyName`)
+* Conditional blocks (`@if(...) { ... } @else { ... }`)
+* Iteration (`@for(item in collection) { ... }`)
+
+
+
+---
+
+## Architecture Overview
+
+### Package Structure
 
 ```
 be.kdg.java.hugoSpring/
 ├── HugoSpring.java                      [Entry point - run(Class<?> source)]
-├── annotations/                         [Annotaties voor controllers/routing]
+├── annotations/                         [Annotations for controllers/routing]
 │   ├── @HugoSpringApplication
 │   ├── @HugoController
 │   ├── @HugoGet / @HugoPost
@@ -75,105 +80,137 @@ be.kdg.java.hugoSpring/
 │       ├── BasicJavaLexer.java
 │       ├── BasicJavaParser.java
 │       └── [BasicJavaVisitor, etc.]
+
 ```
 
 ### Dataflow
 
-1. **HTTP Request Binnenkomst**
-    - `HttpListener` accepteert TCP verbinding
-    - `HttpRequestReader` parst HTTP headers/body → `HttpRequestData`
+1. **Incoming HTTP Request**
+* `HttpListener` accepts TCP connection
+* `HttpRequestReader` parses HTTP headers/body → `HttpRequestData`
+
 
 2. **Routing**
-    - `MessageHandler` roept `RequestRouter` aan
-    - `RequestRouter` matched path tegen geregistreerde routes in `Routes`
-    - `PathMatcher` matched dynamic segments
+* `MessageHandler` invokes `RequestRouter`
+* `RequestRouter` matches path against registered routes in `Routes`
+* `PathMatcher` matches dynamic segments
+
 
 3. **Parameter Resolution**
-    - `ParameterResolver` bindt path/query/form params aan method argumenten
-    - `TypeConverter` converteert strings naar target types (int, boolean, etc.)
+* `ParameterResolver` binds path/query/form params to method arguments
+* `TypeConverter` converts strings to target types (int, boolean, etc.)
+
 
 4. **Method Execution**
-    - `MethodInvoker` roept controller method via reflection aan
-    - Controller retourneert `HttpResponse`
+* `MethodInvoker` invokes controller method via reflection
+* Controller returns `HttpResponse`
 
-5. **View Rendering** (optioneel)
-    - Als response een view bevat: `ViewTemplateRenderer` laadt HTML
-    - `TemplateRenderer` (ANTLR visitor) parst en rendert template met model
-    - Gerenderde HTML wordt in response body gezet
+
+5. **View Rendering** (optional)
+* If response contains a view: `ViewTemplateRenderer` loads HTML
+* `TemplateRenderer` (ANTLR visitor) parses and renders template with model
+* Rendered HTML is placed in the response body
+
 
 6. **HTTP Response Output**
-    - `HttpResponseFormatter` formateert status + headers + body
-    - `HttpResponseWriter` stuurt bytes naar client
+* `HttpResponseFormatter` formats status + headers + body
+* `HttpResponseWriter` sends bytes to client
+
+
 
 ---
 
 ## How to use HugoSpring Web Framework
 
-### 1. Controller Definiëren
+### 1. Defining a Controller
 
 ```java
 @HugoController("/path")
 public class ExampleController{}
+
 ```
-#### With this you're ExampleController registered for routes under /path
+
+#### With this your ExampleController is registered for routes under /path
+
 #### If any controllers with the same path are found an exception will be thrown!
 
-### 2. Methode Definiëren
-#### We are build furhter upon the ExampleController from step 1
+### 2. Defining a Method
+
+#### We are building further upon the ExampleController from step 1
 
 ```java
 @HugoGet("/hello")
 public HttpResponse helloWorld() {}
+
 ```
+
 #### With this you're registering a GET endpoint at /path/hello
+
 #### If any fullpaths (Controller path + Method path) are found to be the same an exception will be thrown!
 
-### 3. Path Parameters Voorbeeld
+### 3. Path Parameters Example
 
 ```java
 @HugoGet("/hello/{name}")
 public HttpResponse helloWorld(@HugoPathParam("name") String name) {}
-```
-#### Here you will define a path parameter by putting them in between curly braces {}
-#### The value will be bound to the method parameter annotated with @HugoPathParam with the same name!
-#### These will also be parsed to the correct type (int, boolean, etc.) if possible!
-####    - Supporter types are String, int/Integer, boolean/Boolean, long/Long, double/Double, float/Float
 
-### 4. Query Parameters Voorbeeld
+```
+
+#### Here you will define a path parameter by putting them in between curly braces {}
+
+#### The value will be bound to the method parameter annotated with @HugoPathParam with the same name!
+
+#### These will also be parsed to the correct type (int, boolean, etc.) if possible!
+
+#### - Supported types are String, int/Integer, boolean/Boolean, long/Long, double/Double, float/Float
+
+### 4. Query Parameters Example
 
 ```java
-@HugoGet("/hello}")
+@HugoGet("/hello")
 public HttpResponse helloWorld(@HugoQuery("name") String name) {}
+
 ```
+
 #### Here you will define a query parameter by annotating the method parameter with @HugoQuery with the same name!
+
 #### These will also be parsed to the correct type (int, boolean, etc.) if possible
 
-### 5. POST / Form Data Voorbeeld
+### 5. POST / Form Data Example
 
 ```java
 @HugoPost("/submit")
 public HttpResponse submitForm(@HugoRequestParam("field1") String field1,
                                @HugoRequestParam("field2") int field2) {}
+
 ```
+
 #### Here you will define a POST endpoint that accepts form data
+
 #### The form fields will be bound to the method parameters annotated with @HugoRequestParam with the same name!
 
-### 6. Model naar View Doorgeven
-But how do the respondse work
+### 6. Passing Model to View
+
+But how do the responses work?
 
 ```java
 return HttpResponse.builder()
         .statusCode(HttpCode.OK)
         .body("Message")
-        .model("userName)
+        .model("userName")
         .view("View");
+
 ```
-#### As seen in all the orbiter method we always use HttpResponse as return type
-#### With this you will be able to build you're respond where you will be able to choose a status code, a model, a body,... and ofcourse a view
-#### Statuc codes are defined in the HttpCode enum
+
+#### As seen in all the controller methods we always use HttpResponse as return type
+
+#### With this you will be able to build your response where you will be able to choose a status code, a model, a body,... and of course a view
+
+#### Status codes are defined in the HttpCode enum
+
 #### The model object will be accessible in the view template via the @model keyword
 
-### 6. View Template Voorbeeld
+### 6. View Template Example
 
 ```html
     @for (game in @model) {
@@ -188,9 +225,11 @@ return HttpResponse.builder()
             DRAFT
         }
     }
+
 ```
 
 **Expected Output:**
+
 ```html
  <div>
     <div class="game-id">ID: 1</div>
@@ -205,13 +244,12 @@ DRAFT
     <p>Cartoon battle royale with building</p>
 </div>
 PUBLISHED
-        
 
 ```
 
 ---
 
-## Grammatica (EBNF)
+## Grammar (EBNF)
 
 The template engine ANTLR grammar is defined as follows:
 
@@ -253,44 +291,65 @@ DOT    : '.' ;
 
 ID    : [a-zA-Z_][a-zA-Z0-9_]* ;
 WS    : [ \t\r\n]+ ;
-OTHER : . ;]
+OTHER : . ;
+
 ```
 
-### Token Overzicht
+### Token Overview
 
-| Token | Betekenis                                                                            | Voorbeeld |
-|-------|--------------------------------------------------------------------------------------|-----------|
-| `@model` | With this you can take out you're informatie from passed model                       | `@model.userName` |
-| `@varName` | When info get put in another variable this will make sure it will work with new name | `@user.age` |
-| `@if` | start a if statement                                                                 | `@if(@model.isActive) { ... }` |
-| `@for` | start a for each loop statement                                                      | `@for(item in items) { ... }` |
-| `@else` | used for else in if statements                                                       | `@else { ... }` |
-| `.` | Property access                                                                      | `.propertyName` |
-| `in` | Loop keyword                                                                         | `in collection` |
+| Token | Meaning | Example |
+| --- | --- | --- |
+| `@model` | Use this to extract information from the passed model | `@model.userName` |
+| `@varName` | When info is put into another variable, this ensures it works with the new name | `@user.age` |
+| `@if` | Start an if statement | `@if(@model.isActive) { ... }` |
+| `@for` | Start a for-each loop statement | `@for(item in items) { ... }` |
+| `@else` | Used for else in if statements | `@else { ... }` |
+| `.` | Property access | `.propertyName` |
+| `in` | Loop keyword | `in collection` |
 
 ---
 
-## Compilatie
+## Compilation
 
-### Vereisten
-- Java 17 of hoger
-- Gradle 7.0+
+### Requirements
+
+* Java 17 or higher
+* Gradle 7.0+
 
 ### Build Command
 
 ```bash
-./gradlew clean build
-```
+./gradlew clean publishToMavenLocal
 
-### Build Zonder Tests
-
-```bash
-./gradlew clean build -x test
 ```
 
 ### Build Output
 
 ```
 BUILD SUCCESSFUL
-JAR geplaatst in: build/libs/HugoSpring-1.0-SNAPSHOT.jar
+Artifact published to : ~/.m2/repository/be/hugo/HugoSpring/1.0-SNAPSHOT/
+
+```
+
+---
+
+### 2. Configure your Project
+
+Open the `build.gradle` of your **Demo project** and add `mavenLocal()`:
+
+```gradle
+repositories {
+    mavenLocal()   
+    mavenCentral()
+}
+
+```
+
+### 3. Add the Dependency
+
+```gradle
+dependencies {
+    implementation("be.kdg.java:hugo-spring-framework:1.0-SNAPSHOT")
+}
+
 ```
