@@ -1,9 +1,8 @@
 package be.kdg.java.hugoSpring.http.rendering;
 
-import be.kdg.java.hugoSpring.http.listener.HttpListener;
 import be.kdg.java.hugoSpring.parser.TemplateRenderer;
-import be.kdg.java.hugoSpring.parser.generated.BasicJavaLexer;
-import be.kdg.java.hugoSpring.parser.generated.BasicJavaParser;
+import be.kdg.java.hugoSpring.parser.generated.HugoSpringLexer;
+import be.kdg.java.hugoSpring.parser.generated.HugoSpringParser;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
@@ -29,11 +28,11 @@ public class ViewTemplateRenderer {
         String templateContent = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
 
         CharStream charStream = CharStreams.fromString(templateContent);
-        BasicJavaLexer lexer = new BasicJavaLexer(charStream);
+        HugoSpringLexer lexer = new HugoSpringLexer(charStream);
         CommonTokenStream tokens = new CommonTokenStream(lexer);
-        BasicJavaParser parser = new BasicJavaParser(tokens);
+        HugoSpringParser parser = new HugoSpringParser(tokens);
 
-        BasicJavaParser.TemplateContext context = parser.template();
+        HugoSpringParser.TemplateContext context = parser.template();
 
         TemplateRenderer visitor = new TemplateRenderer(model);
         return visitor.visit(context);

@@ -1,13 +1,13 @@
 package be.kdg.java.hugoSpring.parser;
 
-import be.kdg.java.hugoSpring.parser.generated.BasicJavaBaseVisitor;
-import be.kdg.java.hugoSpring.parser.generated.BasicJavaParser;
+import be.kdg.java.hugoSpring.parser.generated.HugoSpringBaseVisitor;
+import be.kdg.java.hugoSpring.parser.generated.HugoSpringParser;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
+public class TemplateRenderer extends HugoSpringBaseVisitor<String> {
     private final Object model;
     private final Map<String, Object> localVariables = new HashMap<>();
 
@@ -16,7 +16,7 @@ public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
     }
 
     @Override
-    public String visitTemplate(BasicJavaParser.TemplateContext ctx) {
+    public String visitTemplate(HugoSpringParser.TemplateContext ctx) {
         if (ctx.children == null) return "";
 
         StringBuilder sb = new StringBuilder();
@@ -28,7 +28,7 @@ public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
     }
 
     @Override
-    public String visitModelProperty(BasicJavaParser.ModelPropertyContext ctx) {
+    public String visitModelProperty(HugoSpringParser.ModelPropertyContext ctx) {
         String prefix = (ctx.MODEL() != null) ? ctx.MODEL().getText() : ctx.VAR_REF().getText();
         String propertyName = ctx.ID().getText();
 
@@ -42,7 +42,7 @@ public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
     }
 
     @Override
-    public String visitModelBase(BasicJavaParser.ModelBaseContext ctx) {
+    public String visitModelBase(HugoSpringParser.ModelBaseContext ctx) {
         String prefix = (ctx.MODEL() != null) ? ctx.MODEL().getText() : ctx.VAR_REF().getText();
         Object target = localVariables.getOrDefault(prefix.replace("@", ""), model);
 
@@ -50,7 +50,7 @@ public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
     }
 
     @Override
-    public String visitIfStatement(BasicJavaParser.IfStatementContext ctx) {
+    public String visitIfStatement(HugoSpringParser.IfStatementContext ctx) {
         String conditionResult = visit(ctx.expr());
         if (Boolean.parseBoolean(conditionResult) || "true".equalsIgnoreCase(conditionResult)) {
             return visit(ctx.template(0));
@@ -61,7 +61,7 @@ public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
     }
 
     @Override
-    public String visitForStatement(BasicJavaParser.ForStatementContext ctx) {
+    public String visitForStatement(HugoSpringParser.ForStatementContext ctx) {
         String iteratorName = ctx.ID().getText();
         Object collection = visitForCollection(ctx.expr());
 
@@ -76,16 +76,16 @@ public class TemplateRenderer extends BasicJavaBaseVisitor<String> {
         return sb.toString();
     }
 
-    private Object visitForCollection(BasicJavaParser.ExprContext expr) {
+    private Object visitForCollection(HugoSpringParser.ExprContext expr) {
         return switch (expr) {
-            case BasicJavaParser.ModelBaseContext _ -> this.model;
-            case BasicJavaParser.ModelPropertyContext mpc -> resolveProperty(this.model, mpc.ID().getText());
+            case HugoSpringParser.ModelBaseContext _ -> this.model;
+            case HugoSpringParser.ModelPropertyContext mpc -> resolveProperty(this.model, mpc.ID().getText());
             case null, default -> null;
         };
     }
 
     @Override
-    public String visitText(BasicJavaParser.TextContext ctx) {
+    public String visitText(HugoSpringParser.TextContext ctx) {
         return ctx.getText();
     }
 

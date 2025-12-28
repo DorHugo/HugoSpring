@@ -1,4 +1,4 @@
-grammar HugoSpringTemplate;
+grammar HugoSpring;
 
 template : (expr | ifStatement | forStatement | text)* ;
 
