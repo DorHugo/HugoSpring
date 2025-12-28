@@ -15,16 +15,18 @@ public class RouteEntry {
     private final Object controllerInstance;
     private final Method method;
     private final String fullPath;
+    private final String httpMethod;
     private final List<String> pathVariables;
 
     private final PathMatcher pathMatcher;
     private final ParameterResolver parameterResolver;
     private final MethodInvoker methodInvoker;
 
-    public RouteEntry(Object controllerInstance, Method method, String fullPath) {
+    public RouteEntry(Object controllerInstance, Method method, String fullPath, String httpMethod) {
         this.controllerInstance = controllerInstance;
         this.method = method;
         this.fullPath = fullPath;
+        this.httpMethod = httpMethod;
 
         this.pathMatcher = new PathMatcher();
         this.pathVariables = pathMatcher.extractVariables(fullPath);
@@ -86,5 +88,8 @@ public class RouteEntry {
 
     public Method getMethod() {
         return method;
+    }
+    public String getHttpMethod() {
+        return httpMethod;
     }
 }

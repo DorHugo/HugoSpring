@@ -81,7 +81,7 @@ public class Routes {
                 throw new IllegalStateException("Duplicate route found: " + fullGetPath + " in class " + clazz.getName());
 
             Object controllerInstance = singletonInstances.get(clazz);
-            var route = new RouteEntry(controllerInstance, method, fullGetPath);
+            var route = new RouteEntry(controllerInstance, method, fullGetPath,"GET");
             routes.add(route);
             logger.info("Added GET route: {}", route);
             seenFullPaths.add(fullGetPath);
@@ -104,7 +104,7 @@ public class Routes {
                 throw new IllegalStateException("Duplicate route found: " + fullPostPath + " in class " + clazz.getName());
 
             Object controllerInstance = singletonInstances.get(clazz);
-            var route = new RouteEntry(controllerInstance, method, fullPostPath);
+            var route = new RouteEntry(controllerInstance, method, fullPostPath,"POST");
             routes.add(route);
             logger.info("Added POST route: {}", route);
             seenFullPaths.add(fullPostPath);
@@ -116,24 +116,30 @@ public class Routes {
         return path.startsWith("/") ? path : "/" + path;
     }
 
-    public RouteEntryMatch findRouteEntryFromPath(String path) {
-        // First check normal routes for exact match without path variables
-        for (RouteEntry route : routes) {
+    public RouteEntryMatch findRouteEntryFromPath(String path, String httpMethod) {
+        //First get all routes matching the HTTP method
+        List<RouteEntry> methodMatchingRoutes = routes.stream()
+                .filter(r -> r.getHttpMethod().equalsIgnoreCase(httpMethod))
+                .toList();
+
+        //Check for exacte match (without path variables)
+        for (RouteEntry route : methodMatchingRoutes) {
             if (route.getPathVariables().isEmpty() && route.getFullPath().equals(path)) {
-                logger.info("Found route entry for path without parameters: {}",path);
+                logger.info("Found {} route for path: {}", httpMethod, path);
                 return new RouteEntryMatch(route, Map.of());
             }
         }
 
-        // Then check routes with path variables if any are equal
-        for (RouteEntry route : routes) {
+        //Check for match with path variables
+        for (RouteEntry route : methodMatchingRoutes) {
             Map<String, String> params = route.match(path);
             if (params != null) {
-                logger.info("Found route entry for path with parameters: {}",path);
+                logger.info("Found {} route with variables for path: {}", httpMethod, path);
                 return new RouteEntryMatch(route, params);
             }
         }
 
+        logger.warn("No route found for {} {}", httpMethod, path);
         return null;
     }
 }

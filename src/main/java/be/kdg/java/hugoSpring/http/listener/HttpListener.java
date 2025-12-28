@@ -56,7 +56,8 @@ public class HttpListener {
             String response = handler.handleMessage(
                     request.path(),
                     request.body(),
-                    request.headers()
+                    request.headers(),
+                    request.method()
             );
 
             // Write the response back to the client

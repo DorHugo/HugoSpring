@@ -29,13 +29,13 @@ public class MessageHandler {
         this.responseFormatter = new HttpResponseFormatter();
     }
 
-    public String handleMessage(String path, String body, Map<String, String> headers) {
+    public String handleMessage(String path, String body, Map<String, String> headers, String method) {
         try {
             /*
             Route the request to the appropriate controller
             get the right response
              */
-            HttpResponse response = requestRouter.route(path, body, headers);
+            HttpResponse response = requestRouter.route(path, body, headers,method);
 
             // If the response contains a view, render it
             if (response.getView() != null && !response.getView().isBlank()) {

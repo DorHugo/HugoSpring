@@ -23,14 +23,14 @@ public class RequestRouter {
         this.urlParser = urlParser;
     }
 
-    public HttpResponse route(String path, String body, Map<String, String> headers) {
+    public HttpResponse route(String path, String body, Map<String, String> headers, String method) {
         // Split URL into path and query parameters
         String[] urlParts = urlParser.splitPathAndQuery(path);
         String requestPath = urlParts[0];
 
         // Find a matching route
         logger.info("Find matching route for: {}",requestPath);
-        RouteEntryMatch match = routes.findRouteEntryFromPath(requestPath);
+        RouteEntryMatch match = routes.findRouteEntryFromPath(requestPath,method);
 
         // If no route found, return 404 response
         if (match == null) {
